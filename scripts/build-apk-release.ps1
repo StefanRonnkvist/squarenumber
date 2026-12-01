@@ -7,6 +7,11 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
 
+# Stamp the build date so the privacy policy's "Effective Date" matches the
+# binary that was produced (see resolveBuildDate in lib/app/app_metadata.dart).
+$buildDateDefine = "SQN_BUILD_DATE=$(Get-Date -Format 'MM/dd/yyyy')"
+Write-Host "Build date define: $buildDateDefine"
+
 if ($KillFlutterProcesses) {
   $names = @('java', 'dart', 'flutter', 'gradle', 'adb')
   foreach ($name in $names) {
@@ -42,7 +47,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host 'Running: flutter build apk --release'
-flutter build apk --release
+flutter build apk --release --dart-define=$buildDateDefine
 if ($LASTEXITCODE -ne 0) {
   exit $LASTEXITCODE
 }

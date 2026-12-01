@@ -296,6 +296,9 @@ function Invoke-ApkOutputCleanup {
 
 Write-Host "Project root: $ProjectRoot"
 
+$buildDate = Get-Date -Format 'MM/dd/yyyy'
+$buildDateDefine = "SQN_BUILD_DATE=$buildDate"
+
 $AndroidSdkRoot = Resolve-AndroidSdkRoot -ProjectRoot $ProjectRoot -PreferredPath $AndroidSdkRoot
 $JavaHome = Resolve-JavaHome -PreferredPath $JavaHome
 
@@ -344,7 +347,7 @@ if ($LASTEXITCODE -ne 0) {
 
 if (-not $SkipAab) {
     Write-Host "Building release AAB..."
-    flutter build appbundle --release
+    flutter build appbundle --release --dart-define=$buildDateDefine
     $aabBuildExitCode = $LASTEXITCODE
     if ($aabBuildExitCode -ne 0) {
         $aabFromRedirectedBuild = Resolve-ExistingPath -Candidates @(
@@ -365,7 +368,7 @@ if (-not $SkipApk) {
     Invoke-ApkOutputCleanup -ProjectRoot $ProjectRoot -AndroidBuildRoot $androidBuildRoot
 
     Write-Host "Building release APK..."
-    flutter build apk --release
+    flutter build apk --release --dart-define=$buildDateDefine
     $apkBuildExitCode = $LASTEXITCODE
     if ($apkBuildExitCode -ne 0) {
         $apkFromRedirectedBuild = Resolve-ExistingPath -Candidates @(

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:squarenumber/app/app_metadata.dart';
 
 /// Legal tab showing the privacy policy adapted from
 /// https://privacy.stefanronnkvist.com/ for this app.
@@ -7,6 +8,7 @@ class PrivacyPolicyTab extends StatelessWidget {
     super.key,
     this.usePageScaffold = true,
     this.showHeading = true,
+    this.effectiveDate,
   });
 
   /// When false, the caller already provides a Scaffold (e.g. a pushed
@@ -16,6 +18,10 @@ class PrivacyPolicyTab extends StatelessWidget {
   /// When false, the leading title is omitted because the surrounding tab
   /// already labels the section (avoids a duplicated heading).
   final bool showHeading;
+
+  /// Overrides the effective date. When null it is derived from the running
+  /// build, so it always matches the date the binary was produced.
+  final String? effectiveDate;
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +33,7 @@ class PrivacyPolicyTab extends StatelessWidget {
     final bodyColor = isDark
         ? const Color(0xFFCAC4D0)
         : const Color(0xFF49454F);
+    final effectiveDate = this.effectiveDate ?? resolveBuildDate();
 
     final body = SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -44,7 +51,8 @@ class PrivacyPolicyTab extends StatelessWidget {
               const SizedBox(height: 8),
             ],
             Text(
-              'App: Square Number\nPackage: com.stefanronnkvist.paid.squarenumber\nEffective Date: 04/23/2026',
+              'App: $appDisplayName\nPackage: $appPackageName\n'
+              'Effective Date: $effectiveDate',
               style: theme.textTheme.bodyMedium?.copyWith(color: bodyColor),
             ),
             const SizedBox(height: 24),

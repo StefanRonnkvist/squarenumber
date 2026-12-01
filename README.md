@@ -142,9 +142,16 @@ android/gradlew.bat :app:signingReport
 
 | Target | Version |
 | --- | --- |
-| Flutter package (`pubspec.yaml`) | `0.1.69+70` |
-| MSIX package (`msix_config.msix_version`) | `0.1.69.70` |
+| Flutter package (`pubspec.yaml`) | `0.1.75+76` |
+| MSIX package (`msix_config.msix_version`) | `0.1.75.76` |
 | Android package name | `com.stefanronnkvist.paid.squarenumber` |
+
+The release scripts stamp the build date into the binary with
+`--dart-define=SQN_BUILD_DATE=MM/dd/yyyy`. The privacy policy in the Privacy tab
+renders that value as its **Effective Date**, so the date always matches the
+build instead of being hardcoded; builds produced without the define (for
+example a plain `flutter run`) fall back to the current date. See
+`resolveBuildDate` in `lib/app/app_metadata.dart`.
 
 `scripts/bump-version.ps1` updates `pubspec.yaml` and `android/local.properties`; it does not update `lib/app/app_metadata.dart` or this README. Keep the app metadata constants in `lib/app/app_metadata.dart` in sync with the package versions above; they surface in the Information tab and feedback diagnostics.
 
@@ -158,7 +165,7 @@ Keep this README, the Help tab in `lib/features/settings/widgets/settings_tab.da
 pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/bump-version.ps1
 ```
 
-The version script updates `pubspec.yaml` and `android/local.properties`. Before release, also keep the app metadata constants in `lib/app/app_metadata.dart` in sync and manually verify the README version table and the Google Play descriptions; the current documentation audit script targets a legacy project and must not be used as a Square Number release gate.
+The version script updates `pubspec.yaml` and `android/local.properties`. Before release, also keep the app metadata constants in `lib/app/app_metadata.dart` in sync and manually verify the README version table and the Google Play descriptions; the current documentation audit script targets a legacy project and must not be used as a Square Number release gate. Use `scripts/build-release.ps1 -Target apk|appbundle|msix`, `scripts/build-apk-release.ps1`, or `tool/build_android_release.ps1` for shipping builds so the privacy policy effective date is stamped from the build date.
 
 ## License
 

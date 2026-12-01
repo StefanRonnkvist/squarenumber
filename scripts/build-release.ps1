@@ -28,14 +28,21 @@ $buildName = $Matches[1]
 $buildNumber = $Matches[2]
 $msixVersion = "$buildName.$buildNumber"
 
+# Stamp the build date so the privacy policy's "Effective Date" matches the
+# binary that was produced (see resolveBuildDate in lib/app/app_metadata.dart).
+$buildDate = Get-Date -Format 'MM/dd/yyyy'
+$buildDateDefine = "SQN_BUILD_DATE=$buildDate"
+Write-Host "Build date define: $buildDateDefine"
+
 switch ($Target) {
     'apk' {
-        flutter build apk --release --build-name $buildName --build-number $buildNumber
+        flutter build apk --release --build-name $buildName --build-number $buildNumber --dart-define=$buildDateDefine
     }
     'appbundle' {
-        flutter build appbundle --release --build-name $buildName --build-number $buildNumber
+        flutter build appbundle --release --build-name $buildName --build-number $buildNumber --dart-define=$buildDateDefine
     }
     'msix' {
-        dart run msix:create --version $msixVersion
+        # msix forwards --windows-build-args to `flutter build windows`.
+        dart run msix:create --version $msixVersion --windows-build-args="--build-name $buildName --build-number $buildNumber --dart-define=$buildDateDefine"
     }
 }
