@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:squarenumber/features/game/widgets/falling_squares_area.dart';
+import 'package:squarenumber/features/legal/widgets/privacy_policy_tab.dart';
 import 'package:squarenumber/features/settings/widgets/settings_tab.dart';
 
 /// Top-level application shell that coordinates layout, settings, and scores.
@@ -22,7 +23,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
   static const double _minSpeed = 0.2;
   static const double _maxSpeed = 1.5;
   static const double _speedStep = 0.1;
-  static const int _pointsPerSpeedStep = 500;
+  static const int _pointsPerSpeedStep = 501;
   static const int _fixedColumnsAcross = 5;
 
   double _speedMultiplier = 0.6;
@@ -44,7 +45,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    _phoneTabController = TabController(length: 2, vsync: this);
+    _phoneTabController = TabController(length: 3, vsync: this);
     _loadPersistedScoreState();
     _phoneTabController.addListener(() {
       final isGameTab = _phoneTabController.index == 0;
@@ -368,6 +369,18 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
     }
   }
 
+  void _openPrivacyPolicy(_ViewportLayout layout) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: const Text('Privacy Policy')),
+          body: const PrivacyPolicyTab(usePageScaffold: false),
+        ),
+        fullscreenDialog: true,
+      ),
+    );
+  }
+
   Widget _buildPhoneLayout({
     required double preferredSquareSize,
     required double currentDisplayWidth,
@@ -388,6 +401,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
             tabs: const [
               Tab(text: 'Game'),
               Tab(text: 'Settings'),
+              Tab(text: 'Privacy'),
             ],
           ),
         ),
@@ -396,6 +410,8 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
         controller: _phoneTabController,
         physics: _isGameRunning ? const NeverScrollableScrollPhysics() : null,
         children: [
+          // The game ticker is only active on the Game tab, so leaving it
+          // is equivalent to pausing: the run cannot advance unseen.
           _buildGameArea(
             layout: _ViewportLayout.phone,
             preferredSquareSize: preferredSquareSize,
@@ -406,8 +422,18 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
             currentSquareSize: preferredSquareSize,
             currentDisplayWidth: currentDisplayWidth,
           ),
+          _buildPrivacyTab(_ViewportLayout.phone),
         ],
       ),
+    );
+  }
+
+  Widget _buildPrivacyTab(_ViewportLayout layout, {bool showHeading = true}) {
+    // Inline tab body: the surrounding Scaffold or side panel supplies the
+    // chrome, so the policy only contributes its scrollable content.
+    return PrivacyPolicyTab(
+      usePageScaffold: false,
+      showHeading: showHeading,
     );
   }
 
@@ -431,6 +457,13 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
             _buildStatusSummary(),
           ],
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.privacy_tip_outlined),
+            tooltip: 'Privacy Policy',
+            onPressed: () => _openPrivacyPolicy(_ViewportLayout.tablet),
+          ),
+        ],
       ),
       body: SafeArea(
         minimum: const EdgeInsets.all(20),
@@ -450,12 +483,12 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
             const SizedBox(width: 20),
             SizedBox(
               width: 360,
-              child: _buildSettingsSurface(
-                title: 'Settings',
+              child: _buildSidePanel(
                 layout: _ViewportLayout.tablet,
                 currentSquareSize: preferredSquareSize,
                 currentDisplayWidth: currentDisplayWidth,
-                maxContentWidth: 520,
+                settingsTitle: 'Settings',
+                settingsMaxContentWidth: 520,
               ),
             ),
           ],
@@ -491,18 +524,98 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
                 const SizedBox(width: 24),
                 SizedBox(
                   width: 420,
-                  child: _buildSettingsSurface(
-                    title: 'Controls',
+                  child: _buildSidePanel(
                     layout: _ViewportLayout.desktop,
                     currentSquareSize: preferredSquareSize,
                     currentDisplayWidth: currentDisplayWidth,
-                    maxContentWidth: 640,
+                    settingsTitle: 'Controls',
+                    settingsMaxContentWidth: 640,
                   ),
                 ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// Settings and Privacy share one side panel on wide layouts so both are
+  /// reachable in a single tap without leaving the game board visible.
+  Widget _buildSidePanel({
+    required _ViewportLayout layout,
+    required double currentSquareSize,
+    required double currentDisplayWidth,
+    required String settingsTitle,
+    required double settingsMaxContentWidth,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final titleStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
+      color: colorScheme.onSurface,
+      fontWeight: FontWeight.w600,
+    );
+
+    return DefaultTabController(
+      length: 2,
+      child: Builder(
+        builder: (context) {
+          final controller = DefaultTabController.of(context);
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              color: colorScheme.surface,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: const [
+                BoxShadow(
+                  blurRadius: 24,
+                  offset: Offset(0, 10),
+                  color: Color(0x14000000),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Header text tracks the selected tab so the panel never
+                // claims "Settings" while the privacy policy is showing.
+                // Settings renders its own sub-tab bar below this.
+                AnimatedBuilder(
+                  animation: controller,
+                  builder: (context, _) => Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    child: Text(
+                      controller.index == 0 ? settingsTitle : 'Privacy Policy',
+                      style: titleStyle,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: TabBar(
+                    tabs: const [
+                      Tab(text: 'Settings'),
+                      Tab(text: 'Privacy'),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      _buildSettingsPanel(
+                        layout: layout,
+                        currentSquareSize: currentSquareSize,
+                        currentDisplayWidth: currentDisplayWidth,
+                        maxContentWidth: settingsMaxContentWidth,
+                      ),
+                      // The panel header already names this section.
+                      _buildPrivacyTab(layout, showHeading: false),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -759,60 +872,6 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
             ),
             const SizedBox(height: 12),
             Expanded(child: child),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSettingsSurface({
-    required String title,
-    required _ViewportLayout layout,
-    required double currentSquareSize,
-    required double currentDisplayWidth,
-    required double maxContentWidth,
-  }) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final titleStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
-      color: colorScheme.onSurface,
-      fontWeight: FontWeight.w600,
-    );
-    final bodyStyle = Theme.of(
-      context,
-    ).textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant);
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            blurRadius: 24,
-            offset: Offset(0, 10),
-            color: Color(0x14000000),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(title, style: titleStyle),
-            const SizedBox(height: 8),
-            Text(
-              'Adjust pacing, number range, and theme without leaving the game.',
-              style: bodyStyle,
-            ),
-            const SizedBox(height: 12),
-            Expanded(
-              child: _buildSettingsPanel(
-                layout: layout,
-                currentSquareSize: currentSquareSize,
-                currentDisplayWidth: currentDisplayWidth,
-                maxContentWidth: maxContentWidth,
-              ),
-            ),
           ],
         ),
       ),
