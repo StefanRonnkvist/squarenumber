@@ -1,14 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:squarenumber/app/app_metadata.dart';
+import 'package:squarenumber/features/legal/data/bundled_privacy_policy.dart';
+import 'package:squarenumber/features/legal/models/privacy_policy_document.dart';
+import 'package:squarenumber/features/legal/services/privacy_policy_loader.dart';
 
-/// Legal tab showing the privacy policy adapted from
-/// https://privacy.stefanronnkvist.com/ for this app.
+/// Legal tab showing the privacy policy read from
+/// https://privacy.stefanronnkvist.com/.
+///
+/// The boot loader fills [document] from the published page; the bundled copy
+/// is used until (or instead of) that fetch, so the tab is never empty.
 class PrivacyPolicyTab extends StatelessWidget {
   const PrivacyPolicyTab({
     super.key,
     this.usePageScaffold = true,
     this.showHeading = true,
     this.effectiveDate,
+    this.loader,
+    this.document,
   });
 
   /// When false, the caller already provides a Scaffold (e.g. a pushed
@@ -19,12 +27,32 @@ class PrivacyPolicyTab extends StatelessWidget {
   /// already labels the section (avoids a duplicated heading).
   final bool showHeading;
 
-  /// Overrides the effective date. When null it is derived from the running
-  /// build, so it always matches the date the binary was produced.
+  /// Overrides the published effective date. When null the date read from the
+  /// site is shown, falling back to the running build's date.
   final String? effectiveDate;
+
+  /// Live policy source populated during boot. When null, a fixed [document]
+  /// (or the bundled copy) is rendered.
+  final PrivacyPolicyLoader? loader;
+
+  /// Fixed policy content, mainly for tests and previews.
+  final PrivacyPolicyDocument? document;
 
   @override
   Widget build(BuildContext context) {
+    final loader = this.loader;
+    if (loader == null) {
+      return _buildBody(context, document ?? bundledPrivacyPolicy);
+    }
+    // Rebuilds once the boot fetch finishes so the tab upgrades from the
+    // bundled copy to the published text without a manual refresh.
+    return ListenableBuilder(
+      listenable: loader,
+      builder: (context, _) => _buildBody(context, loader.document),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, PrivacyPolicyDocument document) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final headingColor = isDark
@@ -33,91 +61,52 @@ class PrivacyPolicyTab extends StatelessWidget {
     final bodyColor = isDark
         ? const Color(0xFFCAC4D0)
         : const Color(0xFF49454F);
-    final effectiveDate = this.effectiveDate ?? resolveBuildDate();
+    final effectiveDate = this.effectiveDate ??
+        document.effectiveDateOr(resolveBuildDate());
 
+    // Layout mirrors the published page: a large heading, the effective date,
+    // then each section as a 19pt title followed by its body text.
     final body = SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (showHeading) ...[
-              Text(
-                'Privacy Policy and Warranty for Square Number',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  color: headingColor,
-                  fontWeight: FontWeight.bold,
-                ),
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (showHeading) ...[
+            Text(
+              document.title,
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: headingColor,
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(height: 8),
-            ],
-            Text(
-              'App: $appDisplayName\nPackage: $appPackageName\n'
-              'Effective Date: $effectiveDate',
-              style: theme.textTheme.bodyMedium?.copyWith(color: bodyColor),
             ),
-            const SizedBox(height: 24),
-            _section(
-              'Information Collection',
-              'Square Number does not require an account and does not collect '
-                  'personal information on its own. Scores, settings, and game '
-                  'state are stored locally on your device only. If you contact '
-                  'the developer through the in-app contact form or related '
-                  'website, you may provide information such as your name, email '
-                  'address, and the contents of your message.',
-              theme,
-              headingColor,
-              bodyColor,
-            ),
-            _section(
-              'How Information Is Used',
-              'Information you provide is used to respond to inquiries, maintain '
-                  'Square Number, and improve its content and functionality.',
-              theme,
-              headingColor,
-              bodyColor,
-            ),
-            _section(
-              'Information Sharing',
-              'Personal information is not sold or rented. It may be disclosed '
-                  'when required by law or when necessary to protect the app and '
-                  'its users.',
-              theme,
-              headingColor,
-              bodyColor,
-            ),
-            _section(
-              'Third-Party Services',
-              'Square Number may link to or use third-party services. Their '
-                  'privacy practices are governed by their own policies.',
-              theme,
-              headingColor,
-              bodyColor,
-            ),
-            _section(
-              'Warranty Disclaimer',
-              'Square Number and its content are provided as is, without '
-                  'warranties of any kind. Availability, accuracy, and fitness '
-                  'for a particular purpose are not guaranteed.',
-              theme,
-              headingColor,
-              bodyColor,
-            ),
-            _section(
-              'Policy Changes',
-              'This policy may be updated periodically. Any changes will be '
-                  'shown in this tab with a revised effective date.',
-              theme,
-              headingColor,
-              bodyColor,
-            ),
-            const SizedBox(height: 24),
-            Text(
-              'Source: https://privacy.stefanronnkvist.com/',
-              style: theme.textTheme.bodySmall?.copyWith(color: bodyColor),
-            ),
+            const SizedBox(height: 8),
           ],
-        ),
-      );
+          if (!document.isOnline) ...[
+            Text(
+              'Showing ${document.sourceLabel}; the live policy could not be '
+              'reached.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: bodyColor.withValues(alpha: 0.8),
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+          Text(
+            'Effective Date: $effectiveDate',
+            style: theme.textTheme.bodyMedium?.copyWith(color: bodyColor),
+          ),
+          const SizedBox(height: 16),
+          for (final section in document.sections)
+            _section(section, theme, headingColor, bodyColor),
+          const SizedBox(height: 8),
+          Text(
+            'Source: ${PrivacyPolicyDocument.sourceUrl}',
+            style: theme.textTheme.bodySmall?.copyWith(color: bodyColor),
+          ),
+        ],
+      ),
+    );
 
     // The caller supplies the chrome (AppBar/tab bar) when embedded; only the
     // standalone route needs its own Scaffold.
@@ -131,8 +120,7 @@ class PrivacyPolicyTab extends StatelessWidget {
   }
 
   Widget _section(
-    String title,
-    String body,
+    PrivacyPolicySection section,
     ThemeData theme,
     Color headingColor,
     Color bodyColor,
@@ -143,7 +131,7 @@ class PrivacyPolicyTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title,
+            section.title,
             style: theme.textTheme.titleMedium?.copyWith(
               color: headingColor,
               fontWeight: FontWeight.w600,
@@ -151,7 +139,7 @@ class PrivacyPolicyTab extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            body,
+            section.body,
             style: theme.textTheme.bodyMedium?.copyWith(color: bodyColor),
           ),
         ],

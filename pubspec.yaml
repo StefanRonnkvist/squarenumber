@@ -1,7 +1,7 @@
 name: squarenumber
-description: "A new Flutter project."
+description: "Square Number is a falling-number puzzle: match equal or consecutive squares, chain cascades, and keep the five-column stack below the top border."
 publish_to: 'none'
-version: 0.1.76+77
+version: 0.1.79+80
 
 environment:
   sdk: ^3.12.0
@@ -25,22 +25,9 @@ flutter:
     - assets/play_store_512.png
 
 msix_config:
-  display_name: SquareNumber
-  publisher_display_name: SquareNumber
+  display_name: Square Number
+  publisher_display_name: Stefan Ronnkvist
   identity_name: com.stefanronnkvist.paid.squarenumber
-  msix_version: 0.1.76.77
+  msix_version: 0.1.79.80
   publisher: CN=SquareNumber
   sign_msix: false
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -4,40 +4,9 @@ Param(
 
 $ErrorActionPreference = "Stop"
 
-function Get-PubspecProjectIdentity {
-  param(
-    [string]$PubspecPath
-  )
+. (Join-Path (Split-Path -Parent $PSScriptRoot) 'scripts/common.ps1')
 
-  $projectRoot = Split-Path -Parent $PubspecPath
-  $projectName = (Split-Path -Leaf $projectRoot)
-  $version = 'unknown'
-
-  if (Test-Path $PubspecPath) {
-    $content = Get-Content -Path $PubspecPath
-    $nameLine = $content | Where-Object { $_ -match '^\s*name\s*:\s*' } | Select-Object -First 1
-    $versionLine = $content | Where-Object { $_ -match '^\s*version\s*:\s*' } | Select-Object -First 1
-
-    if ($nameLine) {
-      $projectName = ($nameLine -split ':', 2)[1].Trim().Trim("'\"")
-    }
-
-    if ($versionLine) {
-      $version = ($versionLine -split ':', 2)[1].Trim()
-    }
-  }
-
-  if ([string]::IsNullOrWhiteSpace($projectName)) {
-    $projectName = 'app'
-  }
-
-  return @{
-    Name = $projectName
-    Version = $version
-  }
-}
-
-$projectIdentity = Get-PubspecProjectIdentity -PubspecPath (Join-Path (Split-Path -Parent $PSScriptRoot) 'pubspec.yaml')
+$projectIdentity = Get-PubspecVersion
 
 New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
 
@@ -136,7 +105,7 @@ $reportLines = @(
   "# Dependency Health Snapshot",
   "",
   "Generated: $timestamp",
-  "Project: $($projectIdentity.Name) $($projectIdentity.Version)",
+  "Project: squarenumber $($projectIdentity.Name)+$($projectIdentity.BuildNumber)",
   "",
   "## Summary",
   "- Full dependency analysis completed.",

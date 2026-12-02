@@ -5,12 +5,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:squarenumber/features/game/widgets/falling_squares_area.dart';
+import 'package:squarenumber/features/legal/services/privacy_policy_loader.dart';
 import 'package:squarenumber/features/legal/widgets/privacy_policy_tab.dart';
 import 'package:squarenumber/features/settings/widgets/settings_tab.dart';
 
 /// Top-level application shell that coordinates layout, settings, and scores.
 class MainApp extends StatefulWidget {
-  const MainApp({super.key});
+  const MainApp({super.key, this.privacyPolicyLoader});
+
+  /// Policy fetched during boot by the bootstrap. When null (widget tests and
+  /// previews) the bundled copy is shown.
+  final PrivacyPolicyLoader? privacyPolicyLoader;
 
   @override
   State<MainApp> createState() => _MainAppState();
@@ -434,6 +439,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
     return PrivacyPolicyTab(
       usePageScaffold: false,
       showHeading: showHeading,
+      loader: widget.privacyPolicyLoader,
     );
   }
 

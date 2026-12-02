@@ -1,31 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:squarenumber/features/settings/widgets/settings_tab.dart';
+
+import 'test_helpers.dart';
 
 void main() {
   testWidgets('help tab explains current gameplay and saved runs', (
     tester,
   ) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: SettingsTab(
-            speedMultiplier: 0.6,
-            currentScore: 0,
-            minNumber: 1,
-            maxNumber: 20,
-            squareSize: null,
-            themeMode: ThemeMode.system,
-            scoreHistory: const [],
-            onClearScoreHistory: () {},
-            onSpeedChanged: (_) {},
-            onMinNumberChanged: (_) {},
-            onMaxNumberChanged: (_) {},
-            onSquareSizeChanged: (_) {},
-            onThemeModeChanged: (_) {},
-          ),
-        ),
-      ),
+      MaterialApp(home: Scaffold(body: buildSettingsTab())),
     );
 
     expect(find.text('How to Play'), findsOneWidget);
@@ -61,5 +44,10 @@ void main() {
 
     expect(find.text('Play anywhere'), findsOneWidget);
     expect(find.text('Get help and send feedback'), findsOneWidget);
+    expect(find.text('Read the privacy policy'), findsOneWidget);
+    expect(
+      find.textContaining('privacy.stefanronnkvist.com'),
+      findsOneWidget,
+    );
   });
 }

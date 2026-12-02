@@ -5,12 +5,9 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$root = Split-Path -Parent $PSScriptRoot
-$pubspecPath = Join-Path $root 'pubspec.yaml'
+. (Join-Path $PSScriptRoot 'common.ps1')
 
-if (-not (Test-Path $pubspecPath)) {
-    throw "pubspec.yaml was not found at $pubspecPath"
-}
+$pubspecPath = Join-Path $script:RepoRoot 'pubspec.yaml'
 
 $lines = Get-Content -Path $pubspecPath
 $versionUpdated = $false
@@ -56,7 +53,7 @@ if (-not $msixUpdated) {
 
 Set-Content -Path $pubspecPath -Value ($lines -join [Environment]::NewLine)
 
-$androidPropsPath = Join-Path $root 'android/local.properties'
+$androidPropsPath = Join-Path $script:RepoRoot 'android/local.properties'
 if (Test-Path $androidPropsPath) {
     $androidLines = Get-Content -Path $androidPropsPath
     $versionNameUpdated = $false
@@ -84,6 +81,17 @@ if (Test-Path $androidPropsPath) {
     Set-Content -Path $androidPropsPath -Value ($androidLines -join [Environment]::NewLine)
 }
 
+# app_metadata.dart surfaces these versions in the Information tab and in
+# feedback diagnostics, so they must move with the package version.
+$metadataPath = Join-Path $script:RepoRoot 'lib/app/app_metadata.dart'
+if (Test-Path $metadataPath) {
+    $metadata = Get-Content -Path $metadataPath -Raw
+    $metadata = $metadata -replace "const String appVersion = '[^']*';", "const String appVersion = '$major.$minor.$newPatch';"
+    $metadata = $metadata -replace "const String appBuildNumber = '[^']*';", "const String appBuildNumber = '$build';"
+    $metadata = $metadata -replace "const String appMsixVersion = '[^']*';", "const String appMsixVersion = '$major.$minor.$newPatch.$build';"
+    Set-Content -Path $metadataPath -Value $metadata -NoNewline
+}
+
 $androidVersionName = "$major.$minor.$newPatch"
 $androidVersionCode = $build
 $msixVersion = "$major.$minor.$newPatch.$build"
@@ -94,13 +102,13 @@ Write-Host "Android versionCode: $androidVersionCode"
 Write-Host "MSIX version: $msixVersion"
 
 if (-not $NoGit) {
-    $gitRoot = git -C $root rev-parse --show-toplevel 2>$null
+    $gitRoot = git -C $script:RepoRoot rev-parse --show-toplevel 2>$null
     if ($LASTEXITCODE -eq 0 -and $gitRoot) {
-        $gitStatus = git -C $root status --short
+        $gitStatus = git -C $script:RepoRoot status --short
         if ($gitStatus) {
-            git -C $root add pubspec.yaml android/local.properties
+            git -C $script:RepoRoot add pubspec.yaml android/local.properties lib/app/app_metadata.dart
             if ($LASTEXITCODE -eq 0) {
-                git -C $root commit -m "Bump app version to $major.$minor.$newPatch+$build" --no-verify
+                git -C $script:RepoRoot commit -m "Bump app version to $major.$minor.$newPatch+$build" --no-verify
             }
         }
     }

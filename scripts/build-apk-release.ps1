@@ -4,12 +4,13 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$root = Split-Path -Parent $PSScriptRoot
-Set-Location $root
+. (Join-Path $PSScriptRoot 'common.ps1')
+
+Set-Location $script:RepoRoot
 
 # Stamp the build date so the privacy policy's "Effective Date" matches the
 # binary that was produced (see resolveBuildDate in lib/app/app_metadata.dart).
-$buildDateDefine = "SQN_BUILD_DATE=$(Get-Date -Format 'MM/dd/yyyy')"
+$buildDateDefine = Get-BuildDateDefine
 Write-Host "Build date define: $buildDateDefine"
 
 if ($KillFlutterProcesses) {
@@ -34,8 +35,7 @@ $pathsToReset = @(
 
 foreach ($path in $pathsToReset) {
   if (Test-Path $path) {
-    attrib -R $path /S /D | Out-Null
-    Remove-Item $path -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-PathRobust -Path $path
     Write-Host "Reset: $path"
   }
 }

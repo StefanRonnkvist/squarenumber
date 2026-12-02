@@ -199,26 +199,6 @@
       "problemMatcher": []
     },
     {
-      "label": "Docs: Audit Store Listing, Help and README",
-      "detail": "Checks that store_listing/, the Help tab and README.md describe the app it ships from.",
-      "type": "shell",
-      "command": "powershell",
-      "args": [
-        "-NoProfile",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        "scripts/audit-docs.ps1"
-      ],
-      "group": "build",
-      "presentation": {
-        "reveal": "always",
-        "panel": "shared",
-        "clear": true
-      },
-      "problemMatcher": []
-    },
-    {
       "label": "Git: Commit and Push All",
       "type": "shell",
       "command": "powershell",

@@ -37,8 +37,9 @@ Square Number is a falling-number puzzle game built with Flutter. Guide each act
 - In-app feedback and bug-report form with app, platform, orientation, and layout diagnostics
 - Hosted-submission viewer in the Information tab
 - Built-in How to Play reference in the Help tab
+- Privacy tab that reads the live policy from [privacy.stefanronnkvist.com](https://privacy.stefanronnkvist.com/) at boot, with a bundled offline copy as fallback
 
-Game state and score data use local preferences and do not require an account. The Information tab connects to the configured support host when sending feedback or loading hosted submissions.
+Game state and score data use local preferences and do not require an account. The Information tab connects to the configured support host when sending feedback or loading hosted submissions. The Privacy tab fetches the published policy once during startup; if the site is unreachable it shows the bundled copy instead.
 
 ## Store Listing
 
@@ -128,12 +129,15 @@ android/gradlew.bat :app:signingReport
 - `lib/app/main_app.dart`: adaptive layout, status, score history integration
 - `lib/features/game/widgets/falling_squares_area.dart`: game loop, spawning, collision, clear logic, scoring
 - `lib/features/settings/widgets/settings_tab.dart`: Controls, Score History, Information, and Help tabs
+- `lib/features/legal/services/privacy_policy_loader.dart`: boot-time fetch and parsing of the published privacy policy
+- `lib/features/legal/data/bundled_privacy_policy.dart`: bundled offline copy of the published policy
+- `lib/features/legal/widgets/privacy_policy_tab.dart`: Privacy tab rendering the loaded policy
 - `lib/contact/contact_page.dart`: in-app feedback and bug-report form with app diagnostics
 - `lib/contact/submissions_csv_page.dart`: hosted-submission viewer used by the Information tab
 - `lib/app/app_metadata.dart`: version constants surfaced in diagnostics and the Information tab
 - `store_listing/`: Google Play listing copy
-- `scripts/`: release build, version bump, docs audit, and cleanup helper scripts
-- `tool/`: Android release build and dependency snapshot helpers
+- `scripts/`: release build, version bump, and cleanup helper scripts (shared logic in `scripts/common.ps1`)
+- `tool/`: Android release-lock preclean and dependency snapshot helpers
 - `test/`: unit and widget tests for gameplay, persistence, and responsive layout
 - `android/`, `ios/`, `web/`, `windows/`, `linux/`, `macos/`: platform targets
 - `pubspec.yaml`: dependencies, Flutter package version, and MSIX configuration
@@ -142,22 +146,23 @@ android/gradlew.bat :app:signingReport
 
 | Target | Version |
 | --- | --- |
-| Flutter package (`pubspec.yaml`) | `0.1.75+76` |
-| MSIX package (`msix_config.msix_version`) | `0.1.75.76` |
+| Flutter package (`pubspec.yaml`) | `0.1.78+79` |
+| MSIX package (`msix_config.msix_version`) | `0.1.78.79` |
 | Android package name | `com.stefanronnkvist.paid.squarenumber` |
 
-The release scripts stamp the build date into the binary with
-`--dart-define=SQN_BUILD_DATE=MM/dd/yyyy`. The privacy policy in the Privacy tab
-renders that value as its **Effective Date**, so the date always matches the
-build instead of being hardcoded; builds produced without the define (for
-example a plain `flutter run`) fall back to the current date. See
+The Privacy tab shows an **Effective Date**. During boot the app fetches the
+policy published at [privacy.stefanronnkvist.com](https://privacy.stefanronnkvist.com/);
+that page computes its own effective date at runtime, so the tab mirrors the
+running build's date (the release scripts stamp it with
+`--dart-define=SQN_BUILD_DATE=MM/dd/yyyy`). Builds produced without the define
+(plain `flutter run`, tests) fall back to the current date. See
 `resolveBuildDate` in `lib/app/app_metadata.dart`.
 
-`scripts/bump-version.ps1` updates `pubspec.yaml` and `android/local.properties`; it does not update `lib/app/app_metadata.dart` or this README. Keep the app metadata constants in `lib/app/app_metadata.dart` in sync with the package versions above; they surface in the Information tab and feedback diagnostics.
+`scripts/bump-version.ps1` updates `pubspec.yaml`, `android/local.properties`, and the version constants in `lib/app/app_metadata.dart` together, so the Information tab and feedback diagnostics never drift from the package version. It does not edit this README; update the version table below by hand.
 
 ## Documentation Maintenance
 
-Keep this README, the Help tab in `lib/features/settings/widgets/settings_tab.dart`, and the Google Play copy in `store_listing/` aligned with the rules and settings implemented by the game. Google Play limits the short and long descriptions to 80 and 4000 characters respectively. The current `scripts/audit-docs.ps1` still refers to files from a different, legacy project and is not a valid audit for Square Number.
+Keep this README, the Help tab in `lib/features/settings/widgets/settings_tab.dart`, and the Google Play copy in `store_listing/` aligned with the rules and settings implemented by the game. Google Play limits the short and long descriptions to 80 and 4000 characters respectively. Check the limits with `flutter analyze` plus a character count of the two `store_listing/` files; there is no automated docs audit.
 
 ### Release flow
 
@@ -165,7 +170,7 @@ Keep this README, the Help tab in `lib/features/settings/widgets/settings_tab.da
 pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/bump-version.ps1
 ```
 
-The version script updates `pubspec.yaml` and `android/local.properties`. Before release, also keep the app metadata constants in `lib/app/app_metadata.dart` in sync and manually verify the README version table and the Google Play descriptions; the current documentation audit script targets a legacy project and must not be used as a Square Number release gate. Use `scripts/build-release.ps1 -Target apk|appbundle|msix`, `scripts/build-apk-release.ps1`, or `tool/build_android_release.ps1` for shipping builds so the privacy policy effective date is stamped from the build date.
+The version script updates `pubspec.yaml`, `android/local.properties`, and `lib/app/app_metadata.dart`. After running it, update the README version table and verify the Google Play descriptions by hand. Use `scripts/build-release.ps1 -Target apk|appbundle|msix` or `scripts/build-apk-release.ps1` for shipping builds so the privacy policy effective date is stamped from the build date.
 
 ## License
 
