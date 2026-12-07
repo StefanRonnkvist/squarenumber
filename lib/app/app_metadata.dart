@@ -65,11 +65,11 @@ DateTime? _parseBuildDate(String raw) {
 /// Semantic version of the packaging targets. `scripts/bump-version.ps1`
 /// rewrites these together with pubspec.yaml, android/local.properties, and
 /// the README version table.
-const String appVersion = '0.1.79';
-const String appBuildNumber = '80';
+const String appVersion = '0.1.80';
+const String appBuildNumber = '81';
 
 /// Android's combined semantic version and build number.
 const String appAabVersion = '$appVersion+$appBuildNumber';
 
 /// Windows Store's required four-part package version.
-const String appMsixVersion = '0.1.79.80';
+const String appMsixVersion = '0.1.80.81';
