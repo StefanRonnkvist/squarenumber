@@ -44,10 +44,6 @@ void main() {
 
     expect(find.text('Play anywhere'), findsOneWidget);
     expect(find.text('Get help and send feedback'), findsOneWidget);
-    expect(find.text('Read the privacy policy'), findsOneWidget);
-    expect(
-      find.textContaining('privacy.stefanronnkvist.com'),
-      findsOneWidget,
-    );
+    expect(find.text('Read the privacy policy'), findsNothing);
   });
 }

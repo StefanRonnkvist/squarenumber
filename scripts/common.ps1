@@ -40,14 +40,6 @@ function Get-PubspecVersion {
     }
 }
 
-function Get-BuildDateDefine {
-    <#
-    Returns the --dart-define value that stamps the build date into the binary,
-    so the privacy policy's "Effective Date" matches the binary that ships.
-    #>
-    return 'SQN_BUILD_DATE=' + (Get-Date -Format 'MM/dd/yyyy')
-}
-
 function Remove-PathRobust {
     <#
     Hard-deletes a directory that Windows often keeps locked after a build

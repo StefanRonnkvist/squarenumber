@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:squarenumber/app/main_app.dart';
 import 'package:squarenumber/app/splash_screen.dart';
-import 'package:squarenumber/features/legal/services/privacy_policy_loader.dart';
 
 /// Starts the lightweight bootstrap that owns the timed splash transition.
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const SquareNumberBootstrap());
 }
 
@@ -24,9 +24,7 @@ class _SquareNumberBootstrapState extends State<SquareNumberBootstrap> {
   Timer? _splashTimer;
   bool _showSplash = true;
 
-  /// Reads the published privacy policy while the splash is on screen so the
-  /// Privacy tab already has the site's text and layout when it first opens.
-  final PrivacyPolicyLoader _privacyPolicyLoader = PrivacyPolicyLoader();
+
 
   @override
   void initState() {
@@ -38,14 +36,12 @@ class _SquareNumberBootstrapState extends State<SquareNumberBootstrap> {
         setState(() => _showSplash = false);
       }
     });
-    // Bounded by the loader's own timeout, so it cannot outlast the splash.
-    unawaited(_privacyPolicyLoader.load());
+
   }
 
   @override
   void dispose() {
     _splashTimer?.cancel();
-    _privacyPolicyLoader.dispose();
     super.dispose();
   }
 
@@ -58,6 +54,6 @@ class _SquareNumberBootstrapState extends State<SquareNumberBootstrap> {
       );
     }
 
-    return MainApp(privacyPolicyLoader: _privacyPolicyLoader);
+    return const MainApp();
   }
 }

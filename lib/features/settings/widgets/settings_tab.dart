@@ -519,14 +519,7 @@ class _SettingsTabState extends State<SettingsTab> {
                       'Open Information for the feedback form and hosted-submission viewer. Sending feedback or loading hosted submissions requires an internet connection. Your board, best score, and score history are stored on this device; no account is required.',
                     ),
                   ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.privacy_tip_outlined),
-                    title: Text('Read the privacy policy'),
-                    subtitle: Text(
-                      'The Privacy tab shows the privacy policy and warranty for StefanRonnkvist.com. It is fetched from privacy.stefanronnkvist.com during startup; when you are offline, a bundled copy is shown instead, with the effective date matching the running app build.',
-                    ),
-                  ),
+
                 ],
               ),
             ),
