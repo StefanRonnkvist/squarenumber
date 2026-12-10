@@ -81,17 +81,6 @@ if (Test-Path $androidPropsPath) {
     Set-Content -Path $androidPropsPath -Value ($androidLines -join [Environment]::NewLine)
 }
 
-# app_metadata.dart surfaces these versions in the Information tab and in
-# feedback diagnostics, so they must move with the package version.
-$metadataPath = Join-Path $script:RepoRoot 'lib/app/app_metadata.dart'
-if (Test-Path $metadataPath) {
-    $metadata = Get-Content -Path $metadataPath -Raw
-    $metadata = $metadata -replace "const String appVersion = '[^']*';", "const String appVersion = '$major.$minor.$newPatch';"
-    $metadata = $metadata -replace "const String appBuildNumber = '[^']*';", "const String appBuildNumber = '$build';"
-    $metadata = $metadata -replace "const String appMsixVersion = '[^']*';", "const String appMsixVersion = '$major.$minor.$newPatch.$build';"
-    Set-Content -Path $metadataPath -Value $metadata -NoNewline
-}
-
 $androidVersionName = "$major.$minor.$newPatch"
 $androidVersionCode = $build
 $msixVersion = "$major.$minor.$newPatch.$build"

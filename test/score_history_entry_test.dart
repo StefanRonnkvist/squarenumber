@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:squarenumber/app/main_app.dart';
 import 'package:squarenumber/features/game/widgets/falling_squares_area.dart';
-import 'package:squarenumber/features/settings/widgets/settings_tab.dart';
+import 'package:squarenumber/features/settings/models/score_history_entry.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

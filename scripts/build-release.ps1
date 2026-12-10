@@ -16,9 +16,6 @@ $buildName = $version.Name
 $buildNumber = $version.BuildNumber
 $msixVersion = $version.MsixVersion
 
-# Stamp the build date so the privacy policy's "Effective Date" matches the
-# binary that was produced (see resolveBuildDate in lib/app/app_metadata.dart).
-# Build-date stamping is no longer required.
 
 switch ($Target) {
     'apk' {

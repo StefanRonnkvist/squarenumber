@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:squarenumber/features/game/widgets/falling_squares_area.dart';
+import 'package:squarenumber/features/settings/models/score_history_entry.dart';
 import 'package:squarenumber/features/settings/widgets/settings_tab.dart';
 
 /// Top-level application shell that coordinates layout, settings, and scores.

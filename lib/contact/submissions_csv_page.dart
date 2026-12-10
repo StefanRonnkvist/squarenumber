@@ -89,14 +89,15 @@ class _SubmissionsCsvCardsViewState extends State<SubmissionsCsvCardsView> {
     final int maxColumnCount = _fixedHeaders.length;
     final List<String> headers = List<String>.from(_fixedHeaders);
 
-    // Pad short rows so fixed-column indexing is safe for legacy submissions.
+    // Normalize both short and oversized legacy rows for fixed-column access.
     final List<List<String>> normalizedRows = rows
-        .map(
-          (List<String> row) => <String>[
-            ...row,
-            ...List<String>.filled(maxColumnCount - row.length, ''),
-          ],
-        )
+        .map((List<String> row) {
+          final List<String> normalized = row.take(maxColumnCount).toList();
+          normalized.addAll(
+            List<String>.filled(maxColumnCount - normalized.length, ''),
+          );
+          return normalized;
+        })
         .toList(growable: false);
 
     final PackageInfo packageInfo = await PackageInfo.fromPlatform();
@@ -173,7 +174,7 @@ class _SubmissionsCsvCardsViewState extends State<SubmissionsCsvCardsView> {
   }
 
   Widget _buildNoInformationMessage() {
-    return const Center(child: Text('No inquiries avalible'));
+    return const Center(child: Text('No inquiries available'));
   }
 
   Widget _buildSubmissionCard({

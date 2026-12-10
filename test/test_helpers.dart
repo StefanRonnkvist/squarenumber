@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:squarenumber/app/main_app.dart';
+import 'package:squarenumber/features/settings/models/score_history_entry.dart';
 import 'package:squarenumber/features/settings/widgets/settings_tab.dart';
 
 /// Resets persisted preferences before each test. Call from `setUp`.

@@ -8,9 +8,6 @@ $ErrorActionPreference = 'Stop'
 
 Set-Location $script:RepoRoot
 
-# Stamp the build date so the privacy policy's "Effective Date" matches the
-# binary that was produced (see resolveBuildDate in lib/app/app_metadata.dart).
-# Build-date stamping is no longer required.
 
 if ($KillFlutterProcesses) {
   $names = @('java', 'dart', 'flutter', 'gradle', 'adb')

@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:squarenumber/app/app_metadata.dart';
+import 'package:squarenumber/app_metadata.dart';
 
 /// Validates [serverUrl] and creates a contact page targeting contact.php.
 Widget createContactPage({

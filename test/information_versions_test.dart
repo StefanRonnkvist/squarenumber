@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:squarenumber/app/app_metadata.dart';
+import 'package:squarenumber/app_metadata.dart';
 
 import 'test_helpers.dart';
 

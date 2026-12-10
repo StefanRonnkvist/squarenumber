@@ -38,14 +38,14 @@ Square Number is a falling-number puzzle game built with Flutter. Guide each act
 - Hosted-submission viewer in the Information tab
 - Built-in How to Play reference in the Help tab
 
-Game state and score data use local preferences and do not require an account. The Information tab connects to the configured support host when sending feedback or loading hosted submissions.
+Game state and score data use local preferences and do not require an account. There is no automatic cloud sync. The Information tab connects to the configured support host when sending feedback or loading hosted submissions. `lib/contact/app_data_uploader.dart` also provides an explicit, opt-in API for uploading the persisted best score, score history, and paused-game snapshot; it is not currently exposed as an in-app control.
 
 ## Store Listing
 
 Google Play copy is maintained in [`store_listing/`](store_listing/):
 
-- [`store_listing/google_play_short_synopsis.txt`](store_listing/google_play_short_synopsis.txt) — the short description used on the store listing.
-- [`store_listing/google_play_long_synopsis.txt`](store_listing/google_play_long_synopsis.txt) — the full description, kept within the 4000-character Google Play limit.
+- [`store_listing/google_play_short_synopsis.txt`](store_listing/google_play_short_synopsis.txt) â€” the short description used on the store listing.
+- [`store_listing/google_play_long_synopsis.txt`](store_listing/google_play_long_synopsis.txt) â€” the full description, kept within the 4000-character Google Play limit.
 
 `assets/play_store_512.png` is bundled as a Flutter asset. The short and long copy target Google Play's 80-character and 4000-character limits respectively.
 
@@ -56,7 +56,7 @@ Google Play copy is maintained in [`store_listing/`](store_listing/):
 - Material 3
 - `shared_preferences` for local board, best score, and top-10 history persistence
 - `package_info_plus` for resolving the on-device package name in support submissions
-- `http` for posting feedback and loading hosted submissions
+- `http` for posting feedback, loading hosted submissions, and the explicit app-data upload API
 - `msix` (dev dependency) for Windows Store packaging
 
 ## Getting Started
@@ -128,10 +128,12 @@ android/gradlew.bat :app:signingReport
 - `lib/app/main_app.dart`: adaptive layout, status, score history integration
 - `lib/features/game/widgets/falling_squares_area.dart`: game loop, spawning, collision, clear logic, scoring
 - `lib/features/settings/widgets/settings_tab.dart`: Controls, Score History, Information, and Help tabs
+- `lib/features/settings/models/score_history_entry.dart`: score-history model and serialization
+- `lib/contact/app_data_uploader.dart`: explicit opt-in app-data CSV upload API
 
 - `lib/contact/contact_page.dart`: in-app feedback and bug-report form with app diagnostics
 - `lib/contact/submissions_csv_page.dart`: hosted-submission viewer used by the Information tab
-- `lib/app/app_metadata.dart`: version constants surfaced in diagnostics and the Information tab
+- `lib/app_metadata.dart`: version constants used by contact diagnostics
 - `store_listing/`: Google Play listing copy
 - `scripts/`: release build, version bump, and cleanup helper scripts (shared logic in `scripts/common.ps1`)
 - `tool/`: Android release-lock preclean and dependency snapshot helpers
@@ -143,23 +145,15 @@ android/gradlew.bat :app:signingReport
 
 | Target | Version |
 | --- | --- |
-| Flutter package (`pubspec.yaml`) | `0.1.78+79` |
-| MSIX package (`msix_config.msix_version`) | `0.1.78.79` |
+| Flutter package (`pubspec.yaml`) | `0.1.81+82` |
+| MSIX package (`msix_config.msix_version`) | `0.1.81.82` |
 | Android package name | `com.stefanronnkvist.paid.squarenumber` |
 
-The Privacy tab shows an **Effective Date**. During boot the app fetches the
-policy published at [privacy.stefanronnkvist.com](https://privacy.stefanronnkvist.com/);
-that page computes its own effective date at runtime, so the tab mirrors the
-running build's date (the release scripts stamp it with
-`--dart-define=SQN_BUILD_DATE=MM/dd/yyyy`). Builds produced without the define
-(plain `flutter run`, tests) fall back to the current date. See
-`resolveBuildDate` in `lib/app/app_metadata.dart`.
-
-`scripts/bump-version.ps1` updates `pubspec.yaml`, `android/local.properties`, and the version constants in `lib/app/app_metadata.dart` together, so the Information tab and feedback diagnostics never drift from the package version. It does not edit this README; update the version table below by hand.
+`scripts/bump-version.ps1` updates package version metadata in `pubspec.yaml` and `android/local.properties`. It does not edit this README; update the version table below by hand.
 
 ## Documentation Maintenance
 
-Keep this README, the Help tab in `lib/features/settings/widgets/settings_tab.dart`, and the Google Play copy in `store_listing/` aligned with the rules and settings implemented by the game. Google Play limits the short and long descriptions to 80 and 4000 characters respectively. Check the limits with `flutter analyze` plus a character count of the two `store_listing/` files; there is no automated docs audit.
+Keep this README, the Help tab in `lib/features/settings/widgets/settings_tab.dart`, and the Google Play copy in `store_listing/` aligned with the rules and settings implemented by the game. Google Play limits the short and long descriptions to 80 and 4000 characters respectively. Verify those limits with a character count of the two `store_listing/` files, then run `flutter analyze` and `flutter test`; there is no automated docs audit.
 
 ### Release flow
 
@@ -167,7 +161,7 @@ Keep this README, the Help tab in `lib/features/settings/widgets/settings_tab.da
 pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/bump-version.ps1
 ```
 
-The version script updates `pubspec.yaml`, `android/local.properties`, and `lib/app/app_metadata.dart`. After running it, update the README version table and verify the Google Play descriptions by hand. Use `scripts/build-release.ps1 -Target apk|appbundle|msix` or `scripts/build-apk-release.ps1` for shipping builds.
+The version script updates `pubspec.yaml` and `android/local.properties`. After running it, update the README version table and verify the Google Play descriptions by hand. Use `scripts/build-release.ps1 -Target apk|appbundle|msix` or `scripts/build-apk-release.ps1` for shipping builds.
 
 ## License
 
