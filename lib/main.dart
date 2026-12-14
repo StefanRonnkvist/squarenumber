@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:squarenumber/app/main_app.dart';
 import 'package:squarenumber/app/splash_screen.dart';
+import 'package:squarenumber/services/app_data_reporter.dart';
 
 /// Starts the lightweight bootstrap that owns the timed splash transition.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  unawaited(postAppData());
   runApp(const SquareNumberBootstrap());
 }
 

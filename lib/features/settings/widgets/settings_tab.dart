@@ -459,7 +459,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     leading: Icon(Icons.support_agent_outlined),
                     title: Text('Get help and send feedback'),
                     subtitle: Text(
-                      'Open Information for the feedback form and hosted-submission viewer. Sending feedback or loading hosted submissions requires an internet connection. The app-data CSV uploader is an opt-in API and is not triggered automatically. Your board, best score, and score history are stored on this device; no account is required.',
+                      'Open Information for the feedback form and hosted-submission viewer. Sending feedback or loading hosted submissions requires an internet connection. On startup, the app posts only its app name, package name, developer name, and build date to the developer website. The app-data CSV uploader is an opt-in API and is not triggered automatically. Your board, best score, and score history are stored on this device; no account is required.',
                     ),
                   ),
                 ],

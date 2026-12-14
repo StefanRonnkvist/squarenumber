@@ -38,7 +38,7 @@ Square Number is a falling-number puzzle game built with Flutter. Guide each act
 - Hosted-submission viewer in the Information tab
 - Built-in How to Play reference in the Help tab
 
-Game state and score data use local preferences and do not require an account. There is no automatic cloud sync. The Information tab connects to the configured support host when sending feedback or loading hosted submissions. `lib/contact/app_data_uploader.dart` also provides an explicit, opt-in API for uploading the persisted best score, score history, and paused-game snapshot; it is not currently exposed as an in-app control.
+Game state and score data use local preferences and do not require an account. There is no automatic cloud sync. On startup, the app posts only its app name, package name, developer name, and build date to the developer website. The Information tab connects to the configured support host when sending feedback or loading hosted submissions. `lib/contact/app_data_uploader.dart` also provides an explicit, opt-in API for uploading the persisted best score, score history, and paused-game snapshot; it is not currently exposed as an in-app control.
 
 ## Store Listing
 
