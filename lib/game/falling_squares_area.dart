@@ -4,8 +4,8 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:squarenumber/features/game/models/falling_square.dart';
-import 'package:squarenumber/features/game/models/floating_points.dart';
+import 'package:squarenumber/game/falling_square.dart';
+import 'package:squarenumber/game/floating_points.dart';
 
 /// Owns the falling-square game loop, input handling, scoring, and paused-run
 /// persistence for one play area.

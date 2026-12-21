@@ -1,5 +1,5 @@
 import 'package:http/http.dart' as http;
-import 'package:squarenumber/app_metadata.dart';
+import 'package:squarenumber/services/app_metadata.dart';
 
 /// Endpoint that receives this app's build metadata.
 const String appDataEndpoint = 'https://stefanronnkvist.com/appdata.php';

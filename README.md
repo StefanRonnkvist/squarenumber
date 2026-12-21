@@ -38,14 +38,14 @@ Square Number is a falling-number puzzle game built with Flutter. Guide each act
 - Hosted-submission viewer in the Information tab
 - Built-in How to Play reference in the Help tab
 
-Game state and score data use local preferences and do not require an account. There is no automatic cloud sync. On startup, the app posts only its app name, package name, developer name, and build date to the developer website. The Information tab connects to the configured support host when sending feedback or loading hosted submissions. `lib/contact/app_data_uploader.dart` also provides an explicit, opt-in API for uploading the persisted best score, score history, and paused-game snapshot; it is not currently exposed as an in-app control.
+Game state and score data use local preferences and do not require an account. There is no automatic cloud sync. Once per launch, the app posts only its app name, package name, developer name, and build date to the developer website. The Information tab connects to the configured support host when sending feedback or loading hosted submissions, and includes an opt-in **Upload App Data** button that sends the persisted best score, score history, and paused-game snapshot as CSV alongside the app identity fields to `https://stefanronnkvist.com/appdata.php` only after you confirm. The uploader is implemented in `lib/services/app_data_uploader.dart`.
 
 ## Store Listing
 
 Google Play copy is maintained in [`store_listing/`](store_listing/):
 
-- [`store_listing/google_play_short_synopsis.txt`](store_listing/google_play_short_synopsis.txt) â€” the short description used on the store listing.
-- [`store_listing/google_play_long_synopsis.txt`](store_listing/google_play_long_synopsis.txt) â€” the full description, kept within the 4000-character Google Play limit.
+- [`store_listing/google_play_short_synopsis.txt`](store_listing/google_play_short_synopsis.txt) — the short description used on the store listing.
+- [`store_listing/google_play_long_synopsis.txt`](store_listing/google_play_long_synopsis.txt) — the full description, kept within the 4000-character Google Play limit.
 
 `assets/play_store_512.png` is bundled as a Flutter asset. The short and long copy target Google Play's 80-character and 4000-character limits respectively.
 
@@ -56,7 +56,7 @@ Google Play copy is maintained in [`store_listing/`](store_listing/):
 - Material 3
 - `shared_preferences` for local board, best score, and top-10 history persistence
 - `package_info_plus` for resolving the on-device package name in support submissions
-- `http` for posting feedback, loading hosted submissions, and the explicit app-data upload API
+- `http` for posting feedback, loading hosted submissions, and the opt-in app-data upload
 - `msix` (dev dependency) for Windows Store packaging
 
 ## Getting Started
@@ -124,36 +124,58 @@ android/gradlew.bat :app:signingReport
 
 ## Project Structure
 
-- `lib/main.dart`: app entry point
-- `lib/app/main_app.dart`: adaptive layout, status, score history integration
-- `lib/features/game/widgets/falling_squares_area.dart`: game loop, spawning, collision, clear logic, scoring
-- `lib/features/settings/widgets/settings_tab.dart`: Controls, Score History, Information, and Help tabs
-- `lib/features/settings/models/score_history_entry.dart`: score-history model and serialization
-- `lib/contact/app_data_uploader.dart`: explicit opt-in app-data CSV upload API
+```
+lib/
+  main.dart                  entry point, startup app-data report, splash bootstrap
+  app/
+    main_app.dart            adaptive layout shell, score history, settings wiring
+    splash_screen.dart       animated splash
+  game/
+    falling_squares_area.dart  game loop, spawning, input, clears, scoring, pause save/restore
+    falling_square.dart        mutable square model
+    floating_points.dart       floating score indicator
+  settings/
+    settings_tab.dart        Controls, Score History, Information, Help tabs
+    score_history_entry.dart score-history model and JSON
+    contact_page.dart        feedback form with diagnostics (POSTs to contact.php)
+    submissions_csv_page.dart hosted-submission viewer (GETs submissions.csv)
+  services/
+    app_metadata.dart        package name, display name, versions, build date
+    app_data_reporter.dart   startup identity POST to appdata.php
+    app_data_uploader.dart   opt-in saved-data CSV upload
+```
 
-- `lib/contact/contact_page.dart`: in-app feedback and bug-report form with app diagnostics
-- `lib/contact/submissions_csv_page.dart`: hosted-submission viewer used by the Information tab
-- `lib/app_metadata.dart`: version constants used by contact diagnostics
 - `store_listing/`: Google Play listing copy
 - `scripts/`: release build, version bump, and cleanup helper scripts (shared logic in `scripts/common.ps1`)
 - `tool/`: Android release-lock preclean and dependency snapshot helpers
 - `test/`: unit and widget tests for gameplay, persistence, and responsive layout
+- `assets/`: bundled store icon and `APPDATA_REPORTING.md` startup-report spec
 - `android/`, `ios/`, `web/`, `windows/`, `linux/`, `macos/`: platform targets
 - `pubspec.yaml`: dependencies, Flutter package version, and MSIX configuration
+
+### Network endpoints
+
+| Feature | Method | Endpoint |
+| --- | --- | --- |
+| Startup identity report | POST `form-urlencoded` | `https://stefanronnkvist.com/appdata.php` |
+| Feedback form | POST `form-urlencoded` | `https://stefanronnkvist.com/contact.php` |
+| Hosted submissions | GET | `https://stefanronnkvist.com/submissions.csv` |
+| Opt-in app-data upload | POST `form-urlencoded` | `https://stefanronnkvist.com/appdata.php` |
 
 ## Version
 
 | Target | Version |
 | --- | --- |
-| Flutter package (`pubspec.yaml`) | `0.1.81+82` |
-| MSIX package (`msix_config.msix_version`) | `0.1.81.82` |
+| Flutter package (`pubspec.yaml`) | `0.1.84+85` |
+| MSIX package (`msix_config.msix_version`) | `0.1.84.85` |
+| In-app metadata (`lib/services/app_metadata.dart`) | `0.1.84` / `85` |
 | Android package name | `com.stefanronnkvist.paid.squarenumber` |
 
-`scripts/bump-version.ps1` updates package version metadata in `pubspec.yaml` and `android/local.properties`. It does not edit this README; update the version table below by hand.
+`scripts/bump-version.ps1` updates package version metadata in `pubspec.yaml`, `android/local.properties`, and `lib/services/app_metadata.dart`. It does not edit this README; update the version table above by hand.
 
 ## Documentation Maintenance
 
-Keep this README, the Help tab in `lib/features/settings/widgets/settings_tab.dart`, and the Google Play copy in `store_listing/` aligned with the rules and settings implemented by the game. Google Play limits the short and long descriptions to 80 and 4000 characters respectively. Verify those limits with a character count of the two `store_listing/` files, then run `flutter analyze` and `flutter test`; there is no automated docs audit.
+Keep this README, the Help tab in `lib/settings/settings_tab.dart`, and the Google Play copy in `store_listing/` aligned with the rules and settings implemented by the game. Google Play limits the short and long descriptions to 80 and 4000 characters respectively. Verify those limits with a character count of the two `store_listing/` files, then run `flutter analyze` and `flutter test`; there is no automated docs audit.
 
 ### Release flow
 
@@ -161,7 +183,7 @@ Keep this README, the Help tab in `lib/features/settings/widgets/settings_tab.da
 pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/bump-version.ps1
 ```
 
-The version script updates `pubspec.yaml` and `android/local.properties`. After running it, update the README version table and verify the Google Play descriptions by hand. Use `scripts/build-release.ps1 -Target apk|appbundle|msix` or `scripts/build-apk-release.ps1` for shipping builds.
+The version script updates `pubspec.yaml`, `android/local.properties`, and `lib/services/app_metadata.dart`. After running it, update the README version table and verify the Google Play descriptions by hand. Use `scripts/build-release.ps1 -Target apk|appbundle|msix` or `scripts/build-apk-release.ps1` for shipping builds.
 
 ## License
 

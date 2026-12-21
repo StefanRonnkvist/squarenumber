@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:squarenumber/contact/contact_page.dart';
-import 'package:squarenumber/contact/submissions_csv_page.dart';
-import 'package:squarenumber/features/settings/models/score_history_entry.dart';
+import 'package:squarenumber/services/app_data_uploader.dart';
+import 'package:squarenumber/settings/contact_page.dart';
+import 'package:squarenumber/settings/submissions_csv_page.dart';
+import 'package:squarenumber/settings/score_history_entry.dart';
 
 class SettingsTab extends StatefulWidget {
   const SettingsTab({
@@ -50,6 +51,7 @@ class _SettingsTabState extends State<SettingsTab> {
   late final TextEditingController _maxNumberController;
   late final FocusNode _minNumberFocusNode;
   late final FocusNode _maxNumberFocusNode;
+  bool _isUploadingAppData = false;
 
   @override
   void initState() {
@@ -58,6 +60,63 @@ class _SettingsTabState extends State<SettingsTab> {
     _maxNumberController = TextEditingController(text: _formattedMaxNumber);
     _minNumberFocusNode = FocusNode();
     _maxNumberFocusNode = FocusNode();
+  }
+
+  Future<void> _onUploadAppDataPressed() async {
+    if (_isUploadingAppData) {
+      return;
+    }
+
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          title: const Text('Upload App Data'),
+          content: const Text(
+            'Share your saved best score, score history, and paused game '
+            'snapshot with the developer for troubleshooting?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: const Text('Upload'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed != true || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _isUploadingAppData = true;
+    });
+
+    final bool success = await tryUploadCurrentAppData();
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      _isUploadingAppData = false;
+    });
+
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        content: Text(
+          success
+              ? 'App data uploaded.'
+              : 'Unable to upload app data. Check your connection and try again.',
+        ),
+      ),
+    );
   }
 
   @override
@@ -359,6 +418,35 @@ class _SettingsTabState extends State<SettingsTab> {
               child: const SubmissionsCsvCardsView(),
             ),
           ),
+          const SizedBox(height: 24),
+          Text(
+            'App Data Upload',
+            style: Theme.of(context).textTheme.titleLarge,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Optionally upload your saved best score, score history, and '
+            'paused game snapshot so the developer can help troubleshoot.',
+            style: Theme.of(context).textTheme.bodyMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          Center(
+            child: FilledButton.icon(
+              onPressed: _isUploadingAppData ? null : _onUploadAppDataPressed,
+              icon: _isUploadingAppData
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.cloud_upload_outlined),
+              label: Text(
+                _isUploadingAppData ? 'Uploading...' : 'Upload App Data',
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -443,7 +531,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     leading: Icon(Icons.tune_outlined),
                     title: Text('Tune the game'),
                     subtitle: Text(
-                      'Controls lets you choose base speed (0.20x–1.50x), the lowest and highest generated numbers, and system, light, or dark theme. Changing either number bound starts a fresh board; speed and theme apply directly.',
+                      'Controls lets you choose base speed (0.20x–1.50x), the lowest and highest generated numbers, and system, light, or dark theme. Changing either number bound starts a fresh board; speed and theme apply directly. When there is no run in progress, Settings opens on the Help tab.',
                     ),
                   ),
                   ListTile(
@@ -459,7 +547,7 @@ class _SettingsTabState extends State<SettingsTab> {
                     leading: Icon(Icons.support_agent_outlined),
                     title: Text('Get help and send feedback'),
                     subtitle: Text(
-                      'Open Information for the feedback form and hosted-submission viewer. Sending feedback or loading hosted submissions requires an internet connection. On startup, the app posts only its app name, package name, developer name, and build date to the developer website. The app-data CSV uploader is an opt-in API and is not triggered automatically. Your board, best score, and score history are stored on this device; no account is required.',
+                      'Open Information for the feedback form and hosted-submission viewer. Sending feedback or loading hosted submissions requires an internet connection. Once per launch, the app posts only its app name, package name, developer name, and build date to the developer website. The Information tab also has an opt-in Upload App Data button that sends your saved best score, score history, and paused game snapshot as CSV, along with the app identity fields, only when you confirm. Your board, best score, and score history are stored on this device; no account is required.',
                     ),
                   ),
                 ],

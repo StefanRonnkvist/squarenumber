@@ -4,44 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:squarenumber/app_metadata.dart';
+import 'package:squarenumber/services/app_metadata.dart';
 
-/// Validates [serverUrl] and creates a contact page targeting contact.php.
-Widget createContactPage({
-  required String serverUrl,
-  Map<String, String> headers = const {},
-}) {
-  final Uri? serverUri = Uri.tryParse(serverUrl);
-
-  if (serverUri == null || !serverUri.hasScheme || !serverUri.hasAuthority) {
-    throw ArgumentError.value(
-      serverUrl,
-      'serverUrl',
-      'A valid server URL is required.',
-    );
-  }
-
-  return ContactPage(
-    serverUri: _buildContactEndpoint(serverUri),
-    additionalHeaders: headers,
-  );
-}
-
-Uri _buildContactEndpoint(Uri baseUri) {
-  // Preserve an explicit endpoint, otherwise append it to any existing path.
-  final List<String> baseSegments = baseUri.pathSegments
-      .where((String segment) => segment.isNotEmpty)
-      .toList(growable: true);
-
-  if (baseSegments.isNotEmpty && baseSegments.last == 'contact.php') {
-    return baseUri;
-  }
-
-  baseSegments.add('contact.php');
-
-  return baseUri.replace(pathSegments: baseSegments);
-}
-
+/// In-app feedback and bug-report form that POSTs diagnostics to the host.
 class ContactPage extends StatefulWidget {
   const ContactPage({
     super.key,
@@ -98,7 +63,7 @@ class _ContactPageState extends State<ContactPage> {
     if (width >= 1100) {
       return 'Desktop';
     }
-    if (width >= 600) {
+    if (width >= 700) {
       return 'Tablet';
     }
     return 'Phone';

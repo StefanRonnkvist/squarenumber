@@ -85,6 +85,16 @@ $androidVersionName = "$major.$minor.$newPatch"
 $androidVersionCode = $build
 $msixVersion = "$major.$minor.$newPatch.$build"
 
+# Keep the in-app metadata constants in sync with the build metadata.
+$appMetadataPath = Join-Path $script:RepoRoot 'lib/services/app_metadata.dart'
+if (Test-Path $appMetadataPath) {
+    $metadata = Get-Content -Path $appMetadataPath -Raw
+    $metadata = $metadata -replace "const String appVersion = '[^']*';", "const String appVersion = '$androidVersionName';"
+    $metadata = $metadata -replace "const String appBuildNumber = '[^']*';", "const String appBuildNumber = '$androidVersionCode';"
+    $metadata = $metadata -replace "const String appMsixVersion = '[^']*';", "const String appMsixVersion = '$msixVersion';"
+    Set-Content -Path $appMetadataPath -Value $metadata -NoNewline
+}
+
 Write-Host "Flutter version: $androidVersionName+$androidVersionCode"
 Write-Host "Android versionName: $androidVersionName"
 Write-Host "Android versionCode: $androidVersionCode"
@@ -95,7 +105,7 @@ if (-not $NoGit) {
     if ($LASTEXITCODE -eq 0 -and $gitRoot) {
         $gitStatus = git -C $script:RepoRoot status --short
         if ($gitStatus) {
-            git -C $script:RepoRoot add pubspec.yaml android/local.properties lib/app/app_metadata.dart
+            git -C $script:RepoRoot add pubspec.yaml android/local.properties lib/services/app_metadata.dart
             if ($LASTEXITCODE -eq 0) {
                 git -C $script:RepoRoot commit -m "Bump app version to $major.$minor.$newPatch+$build" --no-verify
             }

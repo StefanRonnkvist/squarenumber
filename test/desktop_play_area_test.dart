@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:squarenumber/app/main_app.dart';
-import 'package:squarenumber/features/game/widgets/falling_squares_area.dart';
+import 'package:squarenumber/game/falling_squares_area.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

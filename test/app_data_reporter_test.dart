@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:squarenumber/app_metadata.dart';
+import 'package:squarenumber/services/app_metadata.dart';
 import 'package:squarenumber/services/app_data_reporter.dart';
 
 void main() {
