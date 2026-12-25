@@ -95,6 +95,20 @@ if (Test-Path $appMetadataPath) {
     Set-Content -Path $appMetadataPath -Value $metadata -NoNewline
 }
 
+# Keep the Privacy Policy metadata (lib/app/app_metadata.dart) in step too so
+# the dialog's Version row can never drift from pubspec.yaml. The anchored
+# pattern is required: a silent miss here is how appVersion drifts.
+$privacyMetadataPath = Join-Path $script:RepoRoot 'lib/app/app_metadata.dart'
+if (Test-Path $privacyMetadataPath) {
+    $privacyMetadata = Get-Content -Path $privacyMetadataPath -Raw
+    $appVersionPattern = "(?m)^const\s+String\s+appVersion\s*=\s*'[^']*';"
+    if ($privacyMetadata -notmatch $appVersionPattern) {
+        throw "Could not find the appVersion constant in $privacyMetadataPath"
+    }
+    $privacyMetadata = $privacyMetadata -replace $appVersionPattern, "const String appVersion = '$major.$minor.$newPatch';"
+    Set-Content -Path $privacyMetadataPath -Value $privacyMetadata -NoNewline
+}
+
 Write-Host "Flutter version: $androidVersionName+$androidVersionCode"
 Write-Host "Android versionName: $androidVersionName"
 Write-Host "Android versionCode: $androidVersionCode"
@@ -105,7 +119,7 @@ if (-not $NoGit) {
     if ($LASTEXITCODE -eq 0 -and $gitRoot) {
         $gitStatus = git -C $script:RepoRoot status --short
         if ($gitStatus) {
-            git -C $script:RepoRoot add pubspec.yaml android/local.properties lib/services/app_metadata.dart
+            git -C $script:RepoRoot add pubspec.yaml android/local.properties lib/services/app_metadata.dart lib/app/app_metadata.dart
             if ($LASTEXITCODE -eq 0) {
                 git -C $script:RepoRoot commit -m "Bump app version to $major.$minor.$newPatch+$build" --no-verify
             }

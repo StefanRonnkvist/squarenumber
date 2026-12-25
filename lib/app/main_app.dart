@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:squarenumber/game/falling_squares_area.dart';
 import 'package:squarenumber/settings/score_history_entry.dart';
 import 'package:squarenumber/settings/settings_tab.dart';
+import 'package:squarenumber/widgets/privacy_policy_tab.dart';
 
 /// Top-level application shell that coordinates layout, settings, and scores.
 class MainApp extends StatefulWidget {
@@ -320,32 +321,39 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
       themeMode: _themeMode,
       theme: _buildThemeData(Brightness.light),
       darkTheme: _buildThemeData(Brightness.dark),
-      home: LayoutBuilder(
-        builder: (context, constraints) {
-          final width = constraints.maxWidth;
-          final layout = _layoutForWidth(width);
-          final estimatedGameAreaWidth = _effectiveGameAreaWidthForViewport(
-            width,
-            layout,
-          );
-          final currentDisplayWidth = _currentGameAreaWidth > 0
-              ? _currentGameAreaWidth
-              : estimatedGameAreaWidth;
-          final calculatedSquareSize = _calculatedSquareSize(
-            displayWidth: currentDisplayWidth,
-          );
-          final preferredSquareSize = _customSquareSize ?? calculatedSquareSize;
-          return _buildAdaptiveLayout(
-            layout: layout,
-            preferredSquareSize: preferredSquareSize,
-            currentDisplayWidth: currentDisplayWidth,
-          );
-        },
+      home: Builder(
+        // Builder supplies a context below the MaterialApp's Navigator so
+        // showPrivacyPolicy can present its dialog from every layout.
+        builder: (context) => LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final layout = _layoutForWidth(width);
+            final estimatedGameAreaWidth = _effectiveGameAreaWidthForViewport(
+              width,
+              layout,
+            );
+            final currentDisplayWidth = _currentGameAreaWidth > 0
+                ? _currentGameAreaWidth
+                : estimatedGameAreaWidth;
+            final calculatedSquareSize = _calculatedSquareSize(
+              displayWidth: currentDisplayWidth,
+            );
+            final preferredSquareSize =
+                _customSquareSize ?? calculatedSquareSize;
+            return _buildAdaptiveLayout(
+              context,
+              layout: layout,
+              preferredSquareSize: preferredSquareSize,
+              currentDisplayWidth: currentDisplayWidth,
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildAdaptiveLayout({
+  Widget _buildAdaptiveLayout(
+    BuildContext navigatorContext, {
     required _ViewportLayout layout,
     required double preferredSquareSize,
     required double currentDisplayWidth,
@@ -353,23 +361,27 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
     switch (layout) {
       case _ViewportLayout.phone:
         return _buildPhoneLayout(
+          navigatorContext,
           preferredSquareSize: preferredSquareSize,
           currentDisplayWidth: currentDisplayWidth,
         );
       case _ViewportLayout.tablet:
         return _buildTabletLayout(
+          navigatorContext,
           preferredSquareSize: preferredSquareSize,
           currentDisplayWidth: currentDisplayWidth,
         );
       case _ViewportLayout.desktop:
         return _buildDesktopLayout(
+          navigatorContext,
           preferredSquareSize: preferredSquareSize,
           currentDisplayWidth: currentDisplayWidth,
         );
     }
   }
 
-  Widget _buildPhoneLayout({
+  Widget _buildPhoneLayout(
+    BuildContext navigatorContext, {
     required double preferredSquareSize,
     required double currentDisplayWidth,
   }) {
@@ -378,8 +390,13 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
         title: const Text('Square Number'),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 12),
+            padding: const EdgeInsets.only(right: 4),
             child: Center(child: _buildStatusSummary(compact: true)),
+          ),
+          IconButton(
+            tooltip: 'Privacy Policy',
+            icon: const Icon(Icons.privacy_tip_outlined),
+            onPressed: () => showPrivacyPolicy(navigatorContext),
           ),
         ],
         bottom: PreferredSize(
@@ -416,7 +433,8 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
 
   
 
-  Widget _buildTabletLayout({
+  Widget _buildTabletLayout(
+    BuildContext navigatorContext, {
     required double preferredSquareSize,
     required double currentDisplayWidth,
   }) {
@@ -436,7 +454,13 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
             _buildStatusSummary(),
           ],
         ),
-        actions: const [],
+        actions: [
+          IconButton(
+            tooltip: 'Privacy Policy',
+            icon: const Icon(Icons.privacy_tip_outlined),
+            onPressed: () => showPrivacyPolicy(navigatorContext),
+          ),
+        ],
       ),
       body: SafeArea(
         minimum: const EdgeInsets.all(20),
@@ -470,7 +494,8 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildDesktopLayout({
+  Widget _buildDesktopLayout(
+    BuildContext navigatorContext, {
     required double preferredSquareSize,
     required double currentDisplayWidth,
   }) {
@@ -499,6 +524,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
                   width: 420,
                   child: _buildSidePanel(
                     layout: _ViewportLayout.desktop,
+                    navigatorContext: navigatorContext,
                     currentSquareSize: preferredSquareSize,
                     currentDisplayWidth: currentDisplayWidth,
                     settingsTitle: 'Controls',
@@ -520,6 +546,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
     required double currentDisplayWidth,
     required String settingsTitle,
     required double settingsMaxContentWidth,
+    BuildContext? navigatorContext,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
     final titleStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -544,7 +571,18 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Text(settingsTitle, style: titleStyle),
+            child: Row(
+              children: [
+                Expanded(child: Text(settingsTitle, style: titleStyle)),
+                if (navigatorContext != null)
+                  IconButton(
+                    tooltip: 'Privacy Policy',
+                    icon: const Icon(Icons.privacy_tip_outlined),
+                    onPressed: () =>
+                        showPrivacyPolicy(navigatorContext),
+                  ),
+              ],
+            ),
           ),
           Expanded(
             child: _buildSettingsPanel(

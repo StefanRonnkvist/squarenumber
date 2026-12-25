@@ -98,7 +98,7 @@ class _SettingsTabState extends State<SettingsTab> {
       _isUploadingAppData = true;
     });
 
-    final bool success = await tryUploadCurrentAppData();
+    final bool success = await uploadCurrentAppDataCsv();
 
     if (!mounted) {
       return;
@@ -427,7 +427,9 @@ class _SettingsTabState extends State<SettingsTab> {
           const SizedBox(height: 8),
           Text(
             'Optionally upload your saved best score, score history, and '
-            'paused game snapshot so the developer can help troubleshoot.',
+            'paused game snapshot so the developer can help troubleshoot. The '
+            'upload is posted to appdata.php and appears in the public, '
+            'read-only listing at appdata.csv.',
             style: Theme.of(context).textTheme.bodyMedium,
             textAlign: TextAlign.center,
           ),
@@ -544,10 +546,18 @@ class _SettingsTabState extends State<SettingsTab> {
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.privacy_tip_outlined),
+                    title: Text('Privacy Policy'),
+                    subtitle: Text(
+                      'Tap the shield icon in the top bar to open the Privacy Policy dialog. It shows the policy text in-app (no network request) together with the programmer, package name, version, and date updated. Close the dialog to return to the app.',
+                    ),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
                     leading: Icon(Icons.support_agent_outlined),
                     title: Text('Get help and send feedback'),
                     subtitle: Text(
-                      'Open Information for the feedback form and hosted-submission viewer. Sending feedback or loading hosted submissions requires an internet connection. Once per launch, the app posts only its app name, package name, developer name, and build date to the developer website. The Information tab also has an opt-in Upload App Data button that sends your saved best score, score history, and paused game snapshot as CSV, along with the app identity fields, only when you confirm. Your board, best score, and score history are stored on this device; no account is required.',
+                      'Open Information for the feedback form and hosted-submission viewer. Sending feedback or loading hosted submissions requires an internet connection. Once per launch, the app posts only its app name, package name, developer name, and build date to the developer website. The Information tab also has an opt-in Upload App Data button that sends your saved best score, score history, and paused game snapshot as CSV, along with the app identity fields, only when you confirm; the upload goes to appdata.php and is listed publicly at appdata.csv. Your board, best score, and score history are stored on this device; no account is required.',
                     ),
                   ),
                 ],

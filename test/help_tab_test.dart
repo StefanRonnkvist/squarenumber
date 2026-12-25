@@ -43,6 +43,7 @@ void main() {
     );
 
     expect(find.text('Play anywhere'), findsOneWidget);
+    expect(find.text('Privacy Policy'), findsOneWidget);
     expect(find.text('Get help and send feedback'), findsOneWidget);
   });
 }

@@ -77,22 +77,30 @@ void main() {
     expect(lines[1], endsWith(',,'));
   });
 
-  test('tryUploadCurrentAppData returns true on success', () async {
-    final MockClient client = MockClient((_) async => http.Response('OK', 200));
-    expect(await tryUploadCurrentAppData(client: client), isTrue);
+  test('uploadCurrentAppDataCsv returns true on success and posts CSV', () async {
+    late http.Request captured;
+    final MockClient client = MockClient((http.Request request) async {
+      captured = request;
+      return http.Response('OK', 200);
+    });
+    expect(await uploadCurrentAppDataCsv(client: client), isTrue);
+    expect(captured.method, 'POST');
+    expect(captured.url.toString(), appDataUploadEndpoint);
+    final Map<String, String> fields = Uri.splitQueryString(captured.body);
+    expect(fields['appData'], contains('best_score,420'));
   });
 
-  test('tryUploadCurrentAppData returns false on server error', () async {
+  test('uploadCurrentAppDataCsv returns false on server error', () async {
     final MockClient failing = MockClient(
       (_) async => http.Response('nope', 500),
     );
-    expect(await tryUploadCurrentAppData(client: failing), isFalse);
+    expect(await uploadCurrentAppDataCsv(client: failing), isFalse);
   });
 
-  test('tryUploadCurrentAppData returns false on thrown exception', () async {
+  test('uploadCurrentAppDataCsv returns false on thrown exception', () async {
     final MockClient throwing = MockClient(
       (_) async => throw const SocketException('offline'),
     );
-    expect(await tryUploadCurrentAppData(client: throwing), isFalse);
+    expect(await uploadCurrentAppDataCsv(client: throwing), isFalse);
   });
 }

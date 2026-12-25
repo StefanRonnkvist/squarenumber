@@ -6,9 +6,13 @@ import 'package:squarenumber/services/app_metadata.dart';
 
 /// Endpoint that receives this app's app-data upload.
 ///
-/// The host's `appdata.php` accepts a form-urlencoded POST containing the
-/// camelCase identity fields (`developer`, `appName`, `packageName`,
-/// `buildDate`) and returns plain text on success.
+/// The host's `appdata.php` is POST-only (a GET returns 405) and accepts a
+/// form-urlencoded body containing the camelCase identity fields (`developer`,
+/// `appName`, `packageName`, `buildDate`) plus `appData`, the persisted-game
+/// CSV. It returns plain text on success.
+///
+/// The public, read-only view of the same upload is
+/// `https://stefanronnkvist.com/appdata.csv`; it cannot be written to directly.
 const String appDataUploadEndpoint =
     'https://stefanronnkvist.com/appdata.php';
 
@@ -115,12 +119,18 @@ Future<http.Response> uploadCurrentAppData({http.Client? client}) async {
   }
 }
 
-/// Best-effort variant of [uploadCurrentAppData] that never throws.
+/// Uploads the app's persisted gameplay data to the developer host and reports
+/// only whether it succeeded.
 ///
-/// Returns `true` when the upload succeeds and `false` for any network error,
-/// timeout, or non-2xx server response. Intended for UI callers that only need
-/// a success/failure signal.
-Future<bool> tryUploadCurrentAppData({http.Client? client}) async {
+/// This is the self-contained "upload the current app data" entry point: it
+/// posts the same form-urlencoded payload as [uploadCurrentAppData] to
+/// [appDataUploadEndpoint] — the four camelCase identity fields plus `appData`,
+/// a CSV of the saved best score, score history, and paused-game snapshot —
+/// which the host publishes at `https://stefanronnkvist.com/appdata.csv`.
+///
+/// Never throws: network errors, timeouts, and non-2xx responses return
+/// `false`. Safe to call from the UI or as a fire-and-forget client call.
+Future<bool> uploadCurrentAppDataCsv({http.Client? client}) async {
   try {
     await uploadCurrentAppData(client: client);
     return true;

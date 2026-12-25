@@ -37,8 +37,9 @@ Square Number is a falling-number puzzle game built with Flutter. Guide each act
 - In-app feedback and bug-report form with app, platform, orientation, and layout diagnostics
 - Hosted-submission viewer in the Information tab
 - Built-in How to Play reference in the Help tab
+- **Privacy Policy** — the shield icon in the top bar (phone/tablet AppBar, desktop header) opens the policy in a dialog over the current screen, with no network request. It shows the policy text plus an App information tile (programmer, package name, version, date updated). Close the dialog to return to the app.
 
-Game state and score data use local preferences and do not require an account. There is no automatic cloud sync. Once per launch, the app posts only its app name, package name, developer name, and build date to the developer website. The Information tab connects to the configured support host when sending feedback or loading hosted submissions, and includes an opt-in **Upload App Data** button that sends the persisted best score, score history, and paused-game snapshot as CSV alongside the app identity fields to `https://stefanronnkvist.com/appdata.php` only after you confirm. The uploader is implemented in `lib/services/app_data_uploader.dart`.
+Game state and score data use local preferences and do not require an account. There is no automatic cloud sync. Once per launch, the app posts only its app name, package name, developer name, and build date to the developer website. The Information tab connects to the configured support host when sending feedback or loading hosted submissions, and includes an opt-in **Upload App Data** button that sends the persisted best score, score history, and paused-game snapshot as CSV alongside the app identity fields to `https://stefanronnkvist.com/appdata.php` only after you confirm. The upload is published in the public, read-only listing at `https://stefanronnkvist.com/appdata.csv` (the CSV itself is not a write target). The uploader is implemented in `lib/services/app_data_uploader.dart`; the self-contained `uploadCurrentAppDataCsv()` entry point returns `bool` and never throws.
 
 ## Store Listing
 
@@ -129,7 +130,10 @@ lib/
   main.dart                  entry point, startup app-data report, splash bootstrap
   app/
     main_app.dart            adaptive layout shell, score history, settings wiring
+    app_metadata.dart        Privacy Policy metadata (programmer, package, version, build date)
     splash_screen.dart       animated splash
+  widgets/
+    privacy_policy_tab.dart  Privacy Policy dialog (policy sections + metadata tile)
   game/
     falling_squares_area.dart  game loop, spawning, input, clears, scoring, pause save/restore
     falling_square.dart        mutable square model
@@ -160,18 +164,19 @@ lib/
 | Startup identity report | POST `form-urlencoded` | `https://stefanronnkvist.com/appdata.php` |
 | Feedback form | POST `form-urlencoded` | `https://stefanronnkvist.com/contact.php` |
 | Hosted submissions | GET | `https://stefanronnkvist.com/submissions.csv` |
-| Opt-in app-data upload | POST `form-urlencoded` | `https://stefanronnkvist.com/appdata.php` |
+| Opt-in app-data upload | POST `form-urlencoded` | `https://stefanronnkvist.com/appdata.php` (public result: `appdata.csv`) |
 
 ## Version
 
 | Target | Version |
 | --- | --- |
-| Flutter package (`pubspec.yaml`) | `0.1.84+85` |
-| MSIX package (`msix_config.msix_version`) | `0.1.84.85` |
-| In-app metadata (`lib/services/app_metadata.dart`) | `0.1.84` / `85` |
+| Flutter package (`pubspec.yaml`) | `0.1.85+86` |
+| MSIX package (`msix_config.msix_version`) | `0.1.85.86` |
+| In-app metadata (`lib/services/app_metadata.dart`) | `0.1.85` / `86` |
+| Privacy Policy metadata (`lib/app/app_metadata.dart`) | `0.1.85` |
 | Android package name | `com.stefanronnkvist.paid.squarenumber` |
 
-`scripts/bump-version.ps1` updates package version metadata in `pubspec.yaml`, `android/local.properties`, and `lib/services/app_metadata.dart`. It does not edit this README; update the version table above by hand.
+`scripts/bump-version.ps1` updates package version metadata in `pubspec.yaml`, `android/local.properties`, `lib/services/app_metadata.dart`, and `lib/app/app_metadata.dart`. It does not edit this README; update the version table above by hand.
 
 ## Documentation Maintenance
 
@@ -183,7 +188,7 @@ Keep this README, the Help tab in `lib/settings/settings_tab.dart`, and the Goog
 pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/bump-version.ps1
 ```
 
-The version script updates `pubspec.yaml`, `android/local.properties`, and `lib/services/app_metadata.dart`. After running it, update the README version table and verify the Google Play descriptions by hand. Use `scripts/build-release.ps1 -Target apk|appbundle|msix` or `scripts/build-apk-release.ps1` for shipping builds.
+The version script updates `pubspec.yaml`, `android/local.properties`, `lib/services/app_metadata.dart`, and `lib/app/app_metadata.dart`. After running it, update the README version table and verify the Google Play descriptions by hand. Use `scripts/build-release.ps1 -Target apk|appbundle|msix` or `scripts/build-apk-release.ps1` for shipping builds.
 
 ## License
 
