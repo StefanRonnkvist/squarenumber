@@ -12,7 +12,7 @@ const String appPackageName = 'com.stefanronnkvist.paid.squarenumber';
 ///
 /// `scripts/bump-version.ps1` rewrites this constant together with
 /// pubspec.yaml and lib/services/app_metadata.dart.
-const String appVersion = '0.1.86';
+const String appVersion = '0.1.87';
 
 /// Date the binary was produced, YYYY-MM-DD.
 ///

@@ -391,7 +391,9 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 4),
-            child: Center(child: _buildStatusSummary(compact: true)),
+            child: Center(
+              child: _buildStatusSummary(navigatorContext, compact: true),
+            ),
           ),
           IconButton(
             tooltip: 'Privacy Policy',
@@ -422,6 +424,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
             isActive: _isGameTabActive,
           ),
           _buildSettingsPanel(
+            navigatorContext,
             layout: _ViewportLayout.phone,
             currentSquareSize: preferredSquareSize,
             currentDisplayWidth: currentDisplayWidth,
@@ -448,10 +451,10 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
           children: [
             Text(
               'Square Number',
-              style: Theme.of(context).textTheme.headlineSmall,
+              style: Theme.of(navigatorContext).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
-            _buildStatusSummary(),
+            _buildStatusSummary(navigatorContext),
           ],
         ),
         actions: [
@@ -470,6 +473,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
             Expanded(
               flex: 5,
               child: _buildGameSurface(
+                navigatorContext,
                 title: 'Game Board',
                 child: _buildGameArea(
                   layout: _ViewportLayout.tablet,
@@ -481,6 +485,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
             SizedBox(
               width: 360,
               child: _buildSidePanel(
+                navigatorContext,
                 layout: _ViewportLayout.tablet,
                 currentSquareSize: preferredSquareSize,
                 currentDisplayWidth: currentDisplayWidth,
@@ -511,8 +516,9 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
                 Expanded(
                   flex: 7,
                   child: _buildGameSurface(
+                    navigatorContext,
                     title: 'Square Number',
-                    trailing: _buildStatusSummary(),
+                    trailing: _buildStatusSummary(navigatorContext),
                     child: _buildGameArea(
                       layout: _ViewportLayout.desktop,
                       preferredSquareSize: preferredSquareSize,
@@ -523,8 +529,8 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
                 SizedBox(
                   width: 420,
                   child: _buildSidePanel(
+                    navigatorContext,
                     layout: _ViewportLayout.desktop,
-                    navigatorContext: navigatorContext,
                     currentSquareSize: preferredSquareSize,
                     currentDisplayWidth: currentDisplayWidth,
                     settingsTitle: 'Controls',
@@ -540,16 +546,18 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
   }
 
   /// Settings occupy the side panel while the game board stays visible.
-  Widget _buildSidePanel({
+  Widget _buildSidePanel(
+    BuildContext navigatorContext, {
     required _ViewportLayout layout,
     required double currentSquareSize,
     required double currentDisplayWidth,
     required String settingsTitle,
     required double settingsMaxContentWidth,
-    BuildContext? navigatorContext,
   }) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final titleStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
+    // Use the context below MaterialApp so the theme follows the selected
+    // light/dark mode instead of the default theme above MaterialApp.
+    final colorScheme = Theme.of(navigatorContext).colorScheme;
+    final titleStyle = Theme.of(navigatorContext).textTheme.titleLarge?.copyWith(
       color: colorScheme.onSurface,
       fontWeight: FontWeight.w600,
     );
@@ -574,18 +582,17 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
             child: Row(
               children: [
                 Expanded(child: Text(settingsTitle, style: titleStyle)),
-                if (navigatorContext != null)
-                  IconButton(
-                    tooltip: 'Privacy Policy',
-                    icon: const Icon(Icons.privacy_tip_outlined),
-                    onPressed: () =>
-                        showPrivacyPolicy(navigatorContext),
-                  ),
+                IconButton(
+                  tooltip: 'Privacy Policy',
+                  icon: const Icon(Icons.privacy_tip_outlined),
+                  onPressed: () => showPrivacyPolicy(navigatorContext),
+                ),
               ],
             ),
           ),
           Expanded(
             child: _buildSettingsPanel(
+              navigatorContext,
               layout: layout,
               currentSquareSize: currentSquareSize,
               currentDisplayWidth: currentDisplayWidth,
@@ -731,7 +738,8 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildSettingsPanel({
+  Widget _buildSettingsPanel(
+    BuildContext navigatorContext, {
     required _ViewportLayout layout,
     required double currentSquareSize,
     required double currentDisplayWidth,
@@ -769,7 +777,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
       onMaxNumberChanged: (value) {
         if (value <= 0) {
           showDialog(
-            context: context,
+            context: navigatorContext,
             builder: (ctx) => AlertDialog(
               title: const Text('Invalid Number'),
               content: const Text(
@@ -805,13 +813,14 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildGameSurface({
+  Widget _buildGameSurface(
+    BuildContext navigatorContext, {
     required String title,
     required Widget child,
     Widget? trailing,
   }) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final titleStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
+    final colorScheme = Theme.of(navigatorContext).colorScheme;
+    final titleStyle = Theme.of(navigatorContext).textTheme.titleLarge?.copyWith(
       color: colorScheme.onSurface,
       fontWeight: FontWeight.w600,
     );
@@ -855,14 +864,21 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildStatusSummary({bool compact = false}) {
+  Widget _buildStatusSummary(
+    BuildContext navigatorContext, {
+    bool compact = false,
+  }) {
     final chips = <Widget>[
-      _buildStatusChip('Score: $_currentScore'),
+      _buildStatusChip(navigatorContext, 'Score: $_currentScore'),
       _buildStatusChip(
+        navigatorContext,
         'Speed: ${_effectiveSpeedMultiplier.toStringAsFixed(2)}x',
       ),
-      _buildStatusChip('Highest score: $_highestScoreAchieved'),
-      if (_isGameOver) _buildStatusChip('Game Over'),
+      _buildStatusChip(
+        navigatorContext,
+        'Highest score: $_highestScoreAchieved',
+      ),
+      if (_isGameOver) _buildStatusChip(navigatorContext, 'Game Over'),
     ];
 
     if (compact) {
@@ -872,8 +888,11 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
           spacing: 8,
           runSpacing: 4,
           children: [
-            _buildStatusChip('$_currentScore pts'),
-            _buildStatusChip('High: $_highestScoreAchieved'),
+            _buildStatusChip(navigatorContext, '$_currentScore pts'),
+            _buildStatusChip(
+              navigatorContext,
+              'High: $_highestScoreAchieved',
+            ),
           ],
         ),
       );
@@ -882,8 +901,8 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
     return Wrap(spacing: 10, runSpacing: 10, children: chips);
   }
 
-  Widget _buildStatusChip(String text) {
-    final colorScheme = Theme.of(context).colorScheme;
+  Widget _buildStatusChip(BuildContext navigatorContext, String text) {
+    final colorScheme = Theme.of(navigatorContext).colorScheme;
     final textColor = colorScheme.onSurface;
 
     return Container(
