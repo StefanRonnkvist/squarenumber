@@ -1,7 +1,6 @@
-// Build metadata used by diagnostics and contact submissions.
-
-/// Android applicationId and package name used by every store listing.
-const String appPackageName = 'com.stefanronnkvist.paid.squarenumber';
+// Single source of truth for the app's identity, build metadata, and version
+// constants. Diagnostics, support submissions, the startup report, the opt-in
+// app-data upload, and the in-app Privacy Policy all read from here.
 
 /// Human-readable app name used in diagnostics and contact submissions.
 const String appDisplayName = 'Square Number';
@@ -9,10 +8,14 @@ const String appDisplayName = 'Square Number';
 /// Publisher reported with every build.
 const String appDeveloper = 'Stefan Ronnkvist';
 
+/// Android applicationId and package name used by every store listing.
+const String appPackageName = 'com.stefanronnkvist.paid.squarenumber';
+
 /// Returns a full reverse-DNS id, rejecting placeholders such as com.example.*.
 String resolveFullPackageName(String candidate) {
   final String trimmed = candidate.trim();
-  final bool valid = trimmed.contains('.') &&
+  final bool valid =
+      trimmed.contains('.') &&
       trimmed.isNotEmpty &&
       !trimmed.startsWith('com.example.');
   return valid ? trimmed : appPackageName;
@@ -35,13 +38,12 @@ String resolveBuildDate() {
 }
 
 /// Semantic version of the packaging targets. `scripts/bump-version.ps1`
-/// rewrites these together with pubspec.yaml, android/local.properties, and
-/// the README version table.
-const String appVersion = '0.1.87';
-const String appBuildNumber = '88';
+/// rewrites these together with pubspec.yaml and android/local.properties.
+const String appVersion = '0.1.88';
+const String appBuildNumber = '89';
 
 /// Android's combined semantic version and build number.
 const String appAabVersion = '$appVersion+$appBuildNumber';
 
 /// Windows Store's required four-part package version.
-const String appMsixVersion = '0.1.87.88';
+const String appMsixVersion = '0.1.88.89';

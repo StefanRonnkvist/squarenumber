@@ -11,7 +11,6 @@ class SettingsTab extends StatefulWidget {
     required this.currentScore,
     required this.minNumber,
     required this.maxNumber,
-    required this.squareSize,
     required this.themeMode,
     required this.scoreHistory,
     required this.onClearScoreHistory,
@@ -19,7 +18,6 @@ class SettingsTab extends StatefulWidget {
     required this.onSpeedChanged,
     required this.onMinNumberChanged,
     required this.onMaxNumberChanged,
-    required this.onSquareSizeChanged,
     required this.onThemeModeChanged,
   });
 
@@ -27,7 +25,6 @@ class SettingsTab extends StatefulWidget {
   final int currentScore;
   final int minNumber;
   final int maxNumber;
-  final double? squareSize;
   final ThemeMode themeMode;
   final List<ScoreHistoryEntryData> scoreHistory;
   final VoidCallback onClearScoreHistory;
@@ -35,7 +32,6 @@ class SettingsTab extends StatefulWidget {
   final ValueChanged<double> onSpeedChanged;
   final ValueChanged<int> onMinNumberChanged;
   final ValueChanged<int> onMaxNumberChanged;
-  final ValueChanged<double> onSquareSizeChanged;
   final ValueChanged<ThemeMode> onThemeModeChanged;
 
   @override
@@ -454,6 +450,60 @@ class _SettingsTabState extends State<SettingsTab> {
     );
   }
 
+  static const List<(IconData, String, String)>
+  _helpSections = <(IconData, String, String)>[
+    (
+      Icons.touch_app_outlined,
+      'Move the active square',
+      'Select Start, then drag the falling square sideways or down. Releasing it snaps it to one of five columns; it keeps falling until it lands. Only landed squares are locked in place. On a narrow screen, Start/Pause and New Game may appear as icon buttons with tooltips.',
+    ),
+    (
+      Icons.grid_on_outlined,
+      'Make a clear',
+      'Clear 2+ equal squares that touch at an edge or corner. You can also clear 3+ unique consecutive values connected vertically or horizontally. Such a chain may turn corners, but a repeated value such as 1-2-1 is not a valid chain.',
+    ),
+    (
+      Icons.calculate_outlined,
+      'Score and build cascades',
+      'For each clear, add (the sum of values x the size) for every matching group, then multiply by the cascade multiplier. It starts at x1, increases after each clear in the cascade, and resets when the next square appears. A floating indicator shows the points earned.',
+    ),
+    (
+      Icons.speed_outlined,
+      'Survive the rising pace',
+      'Your chosen base speed is increased by 0.10x for every 501 points, up to 1.50x total. Raising the base speed or earning a score-based speed increase flashes a cartoon “Speed Up” message; every 1,000 points also triggers a +1000 celebration. When both occur together, the Speed Up message waits and appears right after the +1000 celebration ends, so the two never overlap or block each other on screen. The run ends when a placed square extends above the top border.',
+    ),
+    (
+      Icons.save_outlined,
+      'Pause, restore, and restart',
+      'Start/Pause toggles the current run. New Game clears the board, records a positive score, and starts a fresh run immediately. Game over completes the run and changes the control to Restart. Leaving the app or switching away from the game on a phone pauses it; a non-empty board is saved and restored paused the next time you open the app.',
+    ),
+    (
+      Icons.leaderboard_outlined,
+      'Track your scores',
+      'Score History keeps your 10 highest completed runs on this device, sorted by score. A positive current score appears as Current only when it qualifies for the top 10. Clear History removes saved runs and resets your highest score to your current game score.',
+    ),
+    (
+      Icons.tune_outlined,
+      'Tune the game',
+      'Controls lets you choose base speed (0.20x–1.50x), the lowest and highest generated numbers, and system, light, or dark theme. Changing either number bound starts a fresh board; speed and theme apply directly. On a phone, open Settings from the top tab bar; on a tablet or desktop, the same tabs sit in the side panel next to the board. When there is no run in progress, Settings opens on the Help tab.',
+    ),
+    (
+      Icons.devices_outlined,
+      'Play anywhere',
+      'The adaptive layout supports phones, tablets, and desktop screens, with a five-column board whose squares scale to the play area. Phone gameplay uses portrait orientation; rotating a running board pauses the game. Score History labels runs Phone, Tablet, or Desktop. A short animated splash screen shows while the app starts.',
+    ),
+    (
+      Icons.privacy_tip_outlined,
+      'Privacy Policy',
+      'Tap the shield icon in the top bar (phone and tablet) or in the side-panel header (desktop) to open the Privacy Policy dialog. It shows the policy text in-app (no network request) together with the programmer, package name, version, and date updated. Close the dialog to return to the app.',
+    ),
+    (
+      Icons.support_agent_outlined,
+      'Get help and send feedback',
+      'Open Information for the feedback form, the hosted-submission viewer, and the opt-in Upload App Data button. The form asks for your return name, return email, and question, and shows the detected package name plus AAB/MSIX versions, platform, orientation, and layout; it posts to contact.php and shows the server response. Hosted Submissions loads submissions.csv and shows only entries for this app. Upload App Data asks for confirmation, then sends your saved best score, score history, and paused game snapshot as CSV, along with the app identity fields, to appdata.php where it is listed publicly at appdata.csv. Sending feedback, loading hosted submissions, and uploading app data require an internet connection. Once per launch, the app posts only its app name, package name, developer name, and build date to the developer website. Your board, best score, and score history are stored on this device; no account is required.',
+    ),
+  ];
+
   Widget _buildHelpTab(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
@@ -479,87 +529,14 @@ class _SettingsTabState extends State<SettingsTab> {
               padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: const [
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.touch_app_outlined),
-                    title: Text('Move the active square'),
-                    subtitle: Text(
-                      'Select Start, then drag the falling square sideways or down. Releasing it snaps it to one of five columns; it keeps falling until it lands. Only landed squares are locked in place. On a narrow screen, Start/Pause and New Game may appear as icon buttons with tooltips.',
+                children: [
+                  for (final (icon, title, body) in _helpSections)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(icon),
+                      title: Text(title),
+                      subtitle: Text(body),
                     ),
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.grid_on_outlined),
-                    title: Text('Make a clear'),
-                    subtitle: Text(
-                      'Clear 2+ equal squares that touch at an edge or corner. You can also clear 3+ unique consecutive values connected vertically or horizontally. Such a chain may turn corners, but a repeated value such as 1-2-1 is not a valid chain.',
-                    ),
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.calculate_outlined),
-                    title: Text('Score and build cascades'),
-                    subtitle: Text(
-                      'For each clear, add (the sum of values x the size) for every matching group, then multiply by the cascade multiplier. It starts at x1, increases after each clear in the cascade, and resets when the next square appears. A floating indicator shows the points earned.',
-                    ),
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.speed_outlined),
-                    title: Text('Survive the rising pace'),
-                    subtitle: Text(
-                      'Your chosen base speed is increased by 0.10x for every 501 points, up to 1.50x total. Raising the base speed or earning a score-based speed increase flashes a cartoon “Speed Up” message; every 1,000 points also triggers a +1000 celebration. When both occur together, the Speed Up message waits and appears right after the +1000 celebration ends, so the two never overlap or block each other on screen. The run ends when a placed square extends above the top border.',
-                    ),
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.save_outlined),
-                    title: Text('Pause, restore, and restart'),
-                    subtitle: Text(
-                      'Start/Pause toggles the current run. New Game clears the board, records a positive score, and starts a fresh run immediately. Game over completes the run and changes the control to Restart. Leaving the app or switching away from the game on a phone pauses it; a non-empty board is saved and restored paused the next time you open the app.',
-                    ),
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.leaderboard_outlined),
-                    title: Text('Track your scores'),
-                    subtitle: Text(
-                      'Score History keeps your 10 highest completed runs on this device, sorted by score. A positive current score appears as Current only when it qualifies for the top 10. Clear History removes saved runs and resets your highest score to your current game score.',
-                    ),
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.tune_outlined),
-                    title: Text('Tune the game'),
-                    subtitle: Text(
-                      'Controls lets you choose base speed (0.20x–1.50x), the lowest and highest generated numbers, and system, light, or dark theme. Changing either number bound starts a fresh board; speed and theme apply directly. When there is no run in progress, Settings opens on the Help tab.',
-                    ),
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.devices_outlined),
-                    title: Text('Play anywhere'),
-                    subtitle: Text(
-                      'The adaptive layout supports phones, tablets, and desktop screens, with a five-column board whose squares scale to the play area. Phone gameplay uses portrait orientation; rotating a running board pauses the game. Score History labels runs Phone, Tablet, or Desktop.',
-                    ),
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.privacy_tip_outlined),
-                    title: Text('Privacy Policy'),
-                    subtitle: Text(
-                      'Tap the shield icon in the top bar to open the Privacy Policy dialog. It shows the policy text in-app (no network request) together with the programmer, package name, version, and date updated. Close the dialog to return to the app.',
-                    ),
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.support_agent_outlined),
-                    title: Text('Get help and send feedback'),
-                    subtitle: Text(
-                      'Open Information for the feedback form and hosted-submission viewer. Sending feedback or loading hosted submissions requires an internet connection. Once per launch, the app posts only its app name, package name, developer name, and build date to the developer website. The Information tab also has an opt-in Upload App Data button that sends your saved best score, score history, and paused game snapshot as CSV, along with the app identity fields, only when you confirm; the upload goes to appdata.php and is listed publicly at appdata.csv. Your board, best score, and score history are stored on this device; no account is required.',
-                    ),
-                  ),
                 ],
               ),
             ),

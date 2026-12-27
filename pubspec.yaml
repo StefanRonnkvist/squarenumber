@@ -1,7 +1,7 @@
 name: squarenumber
-description: "A five-column falling-number puzzle with equal and consecutive matches, cascades, local score history, adaptive layouts, an opt-in app-data upload, and an in-app Privacy Policy."
+description: "Square Number: a five-column falling-number puzzle with equal and consecutive matches, cascades, local top-10 score history, adaptive layouts, and an in-app Privacy Policy."
 publish_to: 'none'
-version: 0.1.87+88
+version: 0.1.88+89
 
 environment:
   sdk: ^3.12.0
@@ -28,6 +28,6 @@ msix_config:
   display_name: Square Number
   publisher_display_name: Stefan Ronnkvist
   identity_name: com.stefanronnkvist.paid.squarenumber
-  msix_version: 0.1.87.88
+  msix_version: 0.1.88.89
   publisher: CN=SquareNumber
   sign_msix: false

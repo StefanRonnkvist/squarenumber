@@ -32,12 +32,14 @@ Square Number is a falling-number puzzle game built with Flutter. Guide each act
 - Configurable base speed from `0.20x` to `1.50x`
 - Configurable minimum and maximum generated values
 - System, light, and dark themes
-- Adaptive phone, tablet, and desktop layouts
+- Adaptive phone, tablet, and desktop layouts (phone: Game/Settings top tabs; tablet/desktop: settings side panel titled Settings or Controls)
 - Settings tabs for Controls, Score History, Information, and Help
-- In-app feedback and bug-report form with app, platform, orientation, and layout diagnostics
-- Hosted-submission viewer in the Information tab
-- Built-in How to Play reference in the Help tab
-- **Privacy Policy** — the shield icon in the top bar (phone/tablet AppBar, desktop header) opens the policy in a dialog over the current screen, with no network request. It shows the policy text plus an App information tile (programmer, package name, version, date updated). Close the dialog to return to the app.
+- In-app feedback and bug-report form with app, platform, orientation, and layout diagnostics, plus a server response panel
+- Hosted-submission viewer in the Information tab (entries filtered to this app)
+- Opt-in **Upload App Data** button in the Information tab with a confirmation dialog
+- Built-in How to Play reference in the Help tab covering controls, clears, scoring, cascades, speed milestones, saved runs, layouts, settings, Privacy Policy, and support/upload flows
+- Animated startup splash screen
+- **Privacy Policy** — the shield icon in the top bar (phone/tablet AppBar) or the side-panel header (desktop) opens the policy in a dialog over the current screen, with no network request. It shows the policy text plus an App information tile (programmer, package name, version, date updated). Close the dialog to return to the app.
 
 Game state and score data use local preferences and do not require an account. There is no automatic cloud sync. Once per launch, the app posts only its app name, package name, developer name, and build date to the developer website. The Information tab connects to the configured support host when sending feedback or loading hosted submissions, and includes an opt-in **Upload App Data** button that sends the persisted best score, score history, and paused-game snapshot as CSV alongside the app identity fields to `https://stefanronnkvist.com/appdata.php` only after you confirm. The upload is published in the public, read-only listing at `https://stefanronnkvist.com/appdata.csv` (the CSV itself is not a write target). The uploader is implemented in `lib/services/app_data_uploader.dart`; the self-contained `uploadCurrentAppDataCsv()` entry point returns `bool` and never throws.
 
@@ -129,22 +131,20 @@ android/gradlew.bat :app:signingReport
 lib/
   main.dart                  entry point, startup app-data report, splash bootstrap
   app/
-    main_app.dart            adaptive layout shell, score history, settings wiring
-    app_metadata.dart        Privacy Policy metadata (programmer, package, version, build date)
+    main_app.dart            adaptive layout shell, theme, score history, settings wiring
     splash_screen.dart       animated splash
-  widgets/
-    privacy_policy_tab.dart  Privacy Policy dialog (policy sections + metadata tile)
   game/
     falling_squares_area.dart  game loop, spawning, input, clears, scoring, pause save/restore
     falling_square.dart        mutable square model
-    floating_points.dart       floating score indicator
   settings/
     settings_tab.dart        Controls, Score History, Information, Help tabs
+    privacy_policy_tab.dart  Privacy Policy dialog (policy sections + metadata tile)
     score_history_entry.dart score-history model and JSON
     contact_page.dart        feedback form with diagnostics (POSTs to contact.php)
     submissions_csv_page.dart hosted-submission viewer (GETs submissions.csv)
   services/
-    app_metadata.dart        package name, display name, versions, build date
+    app_metadata.dart        single source of truth: app name, developer, package name,
+                             versions, build date
     app_data_reporter.dart   startup identity POST to appdata.php
     app_data_uploader.dart   opt-in saved-data CSV upload
 ```
@@ -156,6 +156,16 @@ lib/
 - `assets/`: bundled store icon and `APPDATA_REPORTING.md` startup-report spec
 - `android/`, `ios/`, `web/`, `windows/`, `linux/`, `macos/`: platform targets
 - `pubspec.yaml`: dependencies, Flutter package version, and MSIX configuration
+
+#### Simplified structure
+
+- One metadata module: `lib/services/app_metadata.dart` holds every identity and version constant (display name, developer, package name, `appVersion`, `appBuildNumber`, `appAabVersion`, `appMsixVersion`, `resolveBuildDate`, `resolveFullPackageName`). The Privacy Policy tile, the startup report, the opt-in upload, and the feedback form all import it.
+- `FloatingPoints` lives inside `falling_squares_area.dart` (its only consumer).
+- The Privacy Policy dialog lives in `lib/settings/privacy_policy_tab.dart` alongside the other settings pages; the separate `widgets/` folder is gone.
+- The Help tab is built from one `_helpSections` list of `(icon, title, body)` tuples instead of ten repeated `ListTile` blocks.
+- `SettingsTab` no longer takes unused square-size or game-area-width inputs; the game board computes its own size from the measured play-area width.
+- `main_app.dart` passes the `MaterialApp`-level `navigatorContext` to every theme lookup, so side panels, headers, and dialogs follow the selected light/dark theme.
+- All network calls (startup report, contact form, hosted submissions, app-data upload) live in `lib/services/` and `lib/settings/` and remain unchanged.
 
 ### Network endpoints
 
@@ -170,13 +180,13 @@ lib/
 
 | Target | Version |
 | --- | --- |
-| Flutter package (`pubspec.yaml`) | `0.1.85+86` |
-| MSIX package (`msix_config.msix_version`) | `0.1.85.86` |
-| In-app metadata (`lib/services/app_metadata.dart`) | `0.1.85` / `86` |
-| Privacy Policy metadata (`lib/app/app_metadata.dart`) | `0.1.85` |
+| Flutter package (`pubspec.yaml`) | `0.1.87+88` |
+| MSIX package (`msix_config.msix_version`) | `0.1.87.88` |
+| In-app metadata (`lib/services/app_metadata.dart`) | `0.1.87` / `88` |
+| Privacy Policy metadata (`lib/services/app_metadata.dart`) | `0.1.87` |
 | Android package name | `com.stefanronnkvist.paid.squarenumber` |
 
-`scripts/bump-version.ps1` updates package version metadata in `pubspec.yaml`, `android/local.properties`, `lib/services/app_metadata.dart`, and `lib/app/app_metadata.dart`. It does not edit this README; update the version table above by hand.
+`scripts/bump-version.ps1` updates package version metadata in `pubspec.yaml`, `android/local.properties`, and `lib/services/app_metadata.dart`. It does not edit this README; update the version table above by hand.
 
 ## Documentation Maintenance
 
@@ -188,7 +198,7 @@ Keep this README, the Help tab in `lib/settings/settings_tab.dart`, and the Goog
 pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/bump-version.ps1
 ```
 
-The version script updates `pubspec.yaml`, `android/local.properties`, `lib/services/app_metadata.dart`, and `lib/app/app_metadata.dart`. After running it, update the README version table and verify the Google Play descriptions by hand. Use `scripts/build-release.ps1 -Target apk|appbundle|msix` or `scripts/build-apk-release.ps1` for shipping builds.
+The version script updates `pubspec.yaml`, `android/local.properties`, and `lib/services/app_metadata.dart`. After running it, update the README version table and verify the Google Play descriptions by hand. Use `scripts/build-release.ps1 -Target apk|appbundle|msix` or `scripts/build-apk-release.ps1` for shipping builds.
 
 ## License
 

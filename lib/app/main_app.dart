@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:squarenumber/game/falling_squares_area.dart';
 import 'package:squarenumber/settings/score_history_entry.dart';
 import 'package:squarenumber/settings/settings_tab.dart';
-import 'package:squarenumber/widgets/privacy_policy_tab.dart';
+import 'package:squarenumber/settings/privacy_policy_tab.dart';
 
 /// Top-level application shell that coordinates layout, settings, and scores.
 class MainApp extends StatefulWidget {
@@ -30,7 +30,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
   double _speedMultiplier = 0.6;
   int _minNumber = 1;
   int _maxNumber = 20;
-  double? _customSquareSize;
+
   double _currentGameAreaWidth = 0;
   int _currentScore = 0;
   int _bestScore = 0;
@@ -269,48 +269,45 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
       brightness: brightness,
     );
     final isDark = brightness == Brightness.dark;
+    final onSurface = isDark
+        ? const Color(0xFFE6E1E5)
+        : const Color(0xFF1C1B1F);
+    final onSurfaceVariant = isDark
+        ? const Color(0xFFCAC4D0)
+        : const Color(0xFF49454F);
 
     return ThemeData(
+      useMaterial3: true,
       colorScheme: baseScheme.copyWith(
         surface: isDark ? const Color(0xFF1B1B1F) : const Color(0xFFF7F7F7),
         surfaceContainerHighest: isDark
             ? const Color(0xFF2B2B31)
             : const Color(0xFFE5E1E9),
-        onSurface: isDark ? const Color(0xFFE6E1E5) : const Color(0xFF1C1B1F),
-        onSurfaceVariant: isDark
-            ? const Color(0xFFCAC4D0)
-            : const Color(0xFF49454F),
+        onSurface: onSurface,
+        onSurfaceVariant: onSurfaceVariant,
         outline: isDark ? const Color(0xFF938F99) : const Color(0xFF79747E),
       ),
       scaffoldBackgroundColor: isDark
           ? const Color(0xFF121212)
           : const Color(0xFFF2F2F2),
-      useMaterial3: true,
       appBarTheme: AppBarTheme(
         backgroundColor: isDark
             ? const Color(0xFF1D1B20)
             : const Color(0xFFF8FAFC),
-        foregroundColor: isDark
-            ? const Color(0xFFE6E1E5)
-            : const Color(0xFF1C1B1F),
+        foregroundColor: onSurface,
         titleTextStyle: TextStyle(
-          color: isDark ? const Color(0xFFE6E1E5) : const Color(0xFF1C1B1F),
+          color: onSurface,
           fontSize: 20,
           fontWeight: FontWeight.w600,
         ),
       ),
       tabBarTheme: TabBarThemeData(
-        labelColor: isDark ? const Color(0xFFE6E1E5) : const Color(0xFF1C1B1F),
-        unselectedLabelColor: isDark
-            ? const Color(0xFFCAC4D0)
-            : const Color(0xFF49454F),
+        labelColor: onSurface,
+        unselectedLabelColor: onSurfaceVariant,
       ),
-      textTheme: ThemeData(brightness: brightness).textTheme.apply(
-        bodyColor: isDark ? const Color(0xFFE6E1E5) : const Color(0xFF1C1B1F),
-        displayColor: isDark
-            ? const Color(0xFFE6E1E5)
-            : const Color(0xFF1C1B1F),
-      ),
+      textTheme: ThemeData(
+        brightness: brightness,
+      ).textTheme.apply(bodyColor: onSurface, displayColor: onSurface),
     );
   }
 
@@ -335,16 +332,13 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
             final currentDisplayWidth = _currentGameAreaWidth > 0
                 ? _currentGameAreaWidth
                 : estimatedGameAreaWidth;
-            final calculatedSquareSize = _calculatedSquareSize(
+            final preferredSquareSize = _calculatedSquareSize(
               displayWidth: currentDisplayWidth,
             );
-            final preferredSquareSize =
-                _customSquareSize ?? calculatedSquareSize;
             return _buildAdaptiveLayout(
               context,
               layout: layout,
               preferredSquareSize: preferredSquareSize,
-              currentDisplayWidth: currentDisplayWidth,
             );
           },
         ),
@@ -356,26 +350,22 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
     BuildContext navigatorContext, {
     required _ViewportLayout layout,
     required double preferredSquareSize,
-    required double currentDisplayWidth,
   }) {
     switch (layout) {
       case _ViewportLayout.phone:
         return _buildPhoneLayout(
           navigatorContext,
           preferredSquareSize: preferredSquareSize,
-          currentDisplayWidth: currentDisplayWidth,
         );
       case _ViewportLayout.tablet:
         return _buildTabletLayout(
           navigatorContext,
           preferredSquareSize: preferredSquareSize,
-          currentDisplayWidth: currentDisplayWidth,
         );
       case _ViewportLayout.desktop:
         return _buildDesktopLayout(
           navigatorContext,
           preferredSquareSize: preferredSquareSize,
-          currentDisplayWidth: currentDisplayWidth,
         );
     }
   }
@@ -383,7 +373,6 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
   Widget _buildPhoneLayout(
     BuildContext navigatorContext, {
     required double preferredSquareSize,
-    required double currentDisplayWidth,
   }) {
     return Scaffold(
       appBar: AppBar(
@@ -423,23 +412,15 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
             preferredSquareSize: preferredSquareSize,
             isActive: _isGameTabActive,
           ),
-          _buildSettingsPanel(
-            navigatorContext,
-            layout: _ViewportLayout.phone,
-            currentSquareSize: preferredSquareSize,
-            currentDisplayWidth: currentDisplayWidth,
-          ),
+          _buildSettingsPanel(navigatorContext, layout: _ViewportLayout.phone),
         ],
       ),
     );
   }
 
-  
-
   Widget _buildTabletLayout(
     BuildContext navigatorContext, {
     required double preferredSquareSize,
-    required double currentDisplayWidth,
   }) {
     return Scaffold(
       appBar: AppBar(
@@ -487,8 +468,6 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
               child: _buildSidePanel(
                 navigatorContext,
                 layout: _ViewportLayout.tablet,
-                currentSquareSize: preferredSquareSize,
-                currentDisplayWidth: currentDisplayWidth,
                 settingsTitle: 'Settings',
                 settingsMaxContentWidth: 520,
               ),
@@ -502,7 +481,6 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
   Widget _buildDesktopLayout(
     BuildContext navigatorContext, {
     required double preferredSquareSize,
-    required double currentDisplayWidth,
   }) {
     return Scaffold(
       body: SafeArea(
@@ -531,8 +509,6 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
                   child: _buildSidePanel(
                     navigatorContext,
                     layout: _ViewportLayout.desktop,
-                    currentSquareSize: preferredSquareSize,
-                    currentDisplayWidth: currentDisplayWidth,
                     settingsTitle: 'Controls',
                     settingsMaxContentWidth: 640,
                   ),
@@ -549,18 +525,14 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
   Widget _buildSidePanel(
     BuildContext navigatorContext, {
     required _ViewportLayout layout,
-    required double currentSquareSize,
-    required double currentDisplayWidth,
     required String settingsTitle,
     required double settingsMaxContentWidth,
   }) {
     // Use the context below MaterialApp so the theme follows the selected
     // light/dark mode instead of the default theme above MaterialApp.
     final colorScheme = Theme.of(navigatorContext).colorScheme;
-    final titleStyle = Theme.of(navigatorContext).textTheme.titleLarge?.copyWith(
-      color: colorScheme.onSurface,
-      fontWeight: FontWeight.w600,
-    );
+    final titleStyle = Theme.of(navigatorContext).textTheme.titleLarge
+        ?.copyWith(color: colorScheme.onSurface, fontWeight: FontWeight.w600);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -594,8 +566,6 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
             child: _buildSettingsPanel(
               navigatorContext,
               layout: layout,
-              currentSquareSize: currentSquareSize,
-              currentDisplayWidth: currentDisplayWidth,
               maxContentWidth: settingsMaxContentWidth,
             ),
           ),
@@ -741,8 +711,6 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
   Widget _buildSettingsPanel(
     BuildContext navigatorContext, {
     required _ViewportLayout layout,
-    required double currentSquareSize,
-    required double currentDisplayWidth,
     double maxContentWidth = 420,
   }) {
     return SettingsTab(
@@ -750,7 +718,6 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
       currentScore: _currentScore,
       minNumber: _minNumber,
       maxNumber: _maxNumber,
-      squareSize: currentSquareSize,
       themeMode: _themeMode,
       scoreHistory: _displayScoreHistory(layout),
       onClearScoreHistory: () {
@@ -800,11 +767,6 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
           }
         });
       },
-      onSquareSizeChanged: (value) {
-        setState(() {
-          _customSquareSize = value.clamp(24.0, 200.0);
-        });
-      },
       onThemeModeChanged: (value) {
         setState(() {
           _themeMode = value;
@@ -820,10 +782,8 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
     Widget? trailing,
   }) {
     final colorScheme = Theme.of(navigatorContext).colorScheme;
-    final titleStyle = Theme.of(navigatorContext).textTheme.titleLarge?.copyWith(
-      color: colorScheme.onSurface,
-      fontWeight: FontWeight.w600,
-    );
+    final titleStyle = Theme.of(navigatorContext).textTheme.titleLarge
+        ?.copyWith(color: colorScheme.onSurface, fontWeight: FontWeight.w600);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -889,10 +849,7 @@ class _MainAppState extends State<MainApp> with TickerProviderStateMixin {
           runSpacing: 4,
           children: [
             _buildStatusChip(navigatorContext, '$_currentScore pts'),
-            _buildStatusChip(
-              navigatorContext,
-              'High: $_highestScoreAchieved',
-            ),
+            _buildStatusChip(navigatorContext, 'High: $_highestScoreAchieved'),
           ],
         ),
       );

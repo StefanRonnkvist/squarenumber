@@ -16,10 +16,7 @@ void main() {
     expect(find.text('Make a clear'), findsOneWidget);
     expect(find.text('Score and build cascades'), findsOneWidget);
     expect(find.text('Survive the rising pace'), findsOneWidget);
-    expect(
-      find.textContaining('cartoon “Speed Up” message'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('cartoon “Speed Up” message'), findsOneWidget);
     expect(find.textContaining('+1000 celebration'), findsOneWidget);
 
     await tester.dragUntilVisible(
@@ -35,6 +32,7 @@ void main() {
     expect(find.text('Tune the game'), findsOneWidget);
     expect(find.textContaining('repeated value'), findsOneWidget);
     expect(find.textContaining('floating indicator'), findsOneWidget);
+    expect(find.textContaining('top tab bar'), findsOneWidget);
 
     await tester.dragUntilVisible(
       find.text('Play anywhere'),
@@ -43,7 +41,11 @@ void main() {
     );
 
     expect(find.text('Play anywhere'), findsOneWidget);
+    expect(find.textContaining('animated splash screen'), findsOneWidget);
     expect(find.text('Privacy Policy'), findsOneWidget);
+    expect(find.textContaining('side-panel header'), findsOneWidget);
     expect(find.text('Get help and send feedback'), findsOneWidget);
+    expect(find.textContaining('server response'), findsOneWidget);
+    expect(find.textContaining('appdata.csv'), findsOneWidget);
   });
 }

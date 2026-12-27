@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import '../app/app_metadata.dart';
+import '../services/app_metadata.dart';
 
 /// Privacy Policy sections shown inside the app (title, body). No network
 /// request is made; the text is bundled with the app.

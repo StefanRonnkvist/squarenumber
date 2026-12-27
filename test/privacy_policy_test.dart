@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:squarenumber/app/app_metadata.dart';
+import 'package:squarenumber/services/app_metadata.dart';
 import 'package:squarenumber/game/falling_squares_area.dart';
-import 'package:squarenumber/widgets/privacy_policy_tab.dart';
+import 'package:squarenumber/settings/privacy_policy_tab.dart';
 
 import 'test_helpers.dart';
 

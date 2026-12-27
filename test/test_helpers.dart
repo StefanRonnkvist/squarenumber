@@ -53,14 +53,12 @@ Widget buildSettingsTab({
     currentScore: currentScore,
     minNumber: minNumber,
     maxNumber: maxNumber,
-    squareSize: null,
     themeMode: ThemeMode.system,
     scoreHistory: scoreHistory,
     onClearScoreHistory: () {},
     onSpeedChanged: (_) {},
     onMinNumberChanged: (_) {},
     onMaxNumberChanged: (_) {},
-    onSquareSizeChanged: (_) {},
     onThemeModeChanged: (_) {},
   );
 }
