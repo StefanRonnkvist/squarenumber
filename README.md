@@ -13,13 +13,13 @@ Square Number is a falling-number puzzle game built with Flutter. Guide each act
 
 ## Controls And Saved Runs
 
-- **Start/Pause** starts or pauses the current board. On narrow screens these commands use icon buttons with tooltips.
+- **Start/Pause** starts or pauses the current board; after game over the same control becomes **Restart**. On narrow boards the controls shrink, and on boards under 360dp they become icon-only buttons with tooltips.
 - **New Game** records a positive current score as a completed run, clears the board, and immediately starts a new run. Game over also completes the run; the **Restart** control begins a fresh run.
 - Moving the app to the background pauses the game and saves a non-empty board. The saved board and score are restored in a paused state on the next launch.
 - Switching away from the game on a phone pauses an active run. Phone gameplay uses portrait orientation; changing orientation or resizing the board pauses a running game.
 - Changing either generated-number bound starts a fresh board. Base speed and theme changes apply directly.
 - Tablet and desktop layouts support portrait and landscape orientations.
-- The current positive score appears in Score History only when it qualifies for the top 10. It is marked **Current** while in progress; completed entries retain their effective speed and Phone, Tablet, or Desktop layout label. **Clear History** removes completed-run history and resets the saved highest score to the current game score.
+- The current positive score appears in Score History only when it qualifies for the top 10. It is marked **Current** while in progress; completed entries retain their effective speed and Phone, Tablet, or Desktop layout label. Reaching a new Top 10 position shows a short **Top 10!** celebration on the board. **Clear History** removes completed-run history and resets the saved highest score to the current game score.
 
 ## Features
 
@@ -39,9 +39,9 @@ Square Number is a falling-number puzzle game built with Flutter. Guide each act
 - Opt-in **Upload App Data** button in the Information tab with a confirmation dialog
 - Built-in How to Play reference in the Help tab covering controls, clears, scoring, cascades, speed milestones, saved runs, layouts, settings, Privacy Policy, and support/upload flows
 - Animated startup splash screen
-- **Privacy Policy** — the shield icon in the top bar (phone/tablet AppBar) or the side-panel header (desktop) opens the policy in a dialog over the current screen, with no network request. It shows the policy text plus an App information tile (programmer, package name, version, date updated). Close the dialog to return to the app.
+- **Privacy Policy** — the shield icon in the top bar (phone/tablet AppBar) or the side-panel header (tablet/desktop) opens the policy in a dialog over the current screen, with no network request. It shows the policy text plus an App information tile (programmer, package name, version, date updated). Close the dialog to return to the app.
 
-Game state and score data use local preferences and do not require an account. There is no automatic cloud sync. Once per launch, the app posts only its app name, package name, developer name, and build date to the developer website. The Information tab connects to the configured support host when sending feedback or loading hosted submissions, and includes an opt-in **Upload App Data** button that sends the persisted best score, score history, and paused-game snapshot as CSV alongside the app identity fields to `https://stefanronnkvist.com/appdata.php` only after you confirm. The upload is published in the public, read-only listing at `https://stefanronnkvist.com/appdata.csv` (the CSV itself is not a write target). The uploader is implemented in `lib/services/app_data_uploader.dart`; the self-contained `uploadCurrentAppDataCsv()` entry point returns `bool` and never throws.
+Game state and score data use local preferences and do not require an account. There is no automatic cloud sync. Once per launch, the app posts only its app name, package name, developer name, and build date to the developer website. The Information tab connects to the configured support host when sending feedback or loading hosted submissions, and includes an opt-in **Upload App Data** button that sends the persisted best score, score history, and paused-game snapshot as CSV alongside the app identity fields to `https://stefanronnkvist.com/appdata.php` only after you confirm. The upload is published in the public, read-only listing at `https://stefanronnkvist.com/appdata.csv` (the CSV itself is not a write target). The uploader is implemented in `lib/services/app_data_uploader.dart`; the self-contained `uploadCurrentAppDataCsv()` entry point returns `bool` and never throws. Because the same form fields were used for the upload, the public listing includes the developer name and build date too.
 
 ## Store Listing
 
@@ -180,10 +180,10 @@ lib/
 
 | Target | Version |
 | --- | --- |
-| Flutter package (`pubspec.yaml`) | `0.1.87+88` |
-| MSIX package (`msix_config.msix_version`) | `0.1.87.88` |
-| In-app metadata (`lib/services/app_metadata.dart`) | `0.1.87` / `88` |
-| Privacy Policy metadata (`lib/services/app_metadata.dart`) | `0.1.87` |
+| Flutter package (`pubspec.yaml`) | `0.1.88+89` |
+| MSIX package (`msix_config.msix_version`) | `0.1.88.89` |
+| In-app metadata (`lib/services/app_metadata.dart`) | `0.1.88` / `89` |
+| Privacy Policy metadata (`lib/services/app_metadata.dart`) | `0.1.88` |
 | Android package name | `com.stefanronnkvist.paid.squarenumber` |
 
 `scripts/bump-version.ps1` updates package version metadata in `pubspec.yaml`, `android/local.properties`, and `lib/services/app_metadata.dart`. It does not edit this README; update the version table above by hand.

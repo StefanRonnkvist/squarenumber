@@ -46,6 +46,7 @@ void main() {
     expect(find.textContaining('side-panel header'), findsOneWidget);
     expect(find.text('Get help and send feedback'), findsOneWidget);
     expect(find.textContaining('server response'), findsOneWidget);
+    expect(find.textContaining('Top 10!'), findsOneWidget);
     expect(find.textContaining('appdata.csv'), findsOneWidget);
   });
 }

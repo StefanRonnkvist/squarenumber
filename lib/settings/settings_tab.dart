@@ -475,17 +475,17 @@ class _SettingsTabState extends State<SettingsTab> {
     (
       Icons.save_outlined,
       'Pause, restore, and restart',
-      'Start/Pause toggles the current run. New Game clears the board, records a positive score, and starts a fresh run immediately. Game over completes the run and changes the control to Restart. Leaving the app or switching away from the game on a phone pauses it; a non-empty board is saved and restored paused the next time you open the app.',
+      'Start/Pause toggles the current run. New Game clears the board, records a positive score, and starts a fresh run immediately. Game over completes the run and changes the control to Restart. Leaving the app, switching away from the game on a phone, or resizing or rotating the board pauses it; a non-empty board is saved and restored paused the next time you open the app.',
     ),
     (
       Icons.leaderboard_outlined,
       'Track your scores',
-      'Score History keeps your 10 highest completed runs on this device, sorted by score. A positive current score appears as Current only when it qualifies for the top 10. Clear History removes saved runs and resets your highest score to your current game score.',
+      'Score History keeps your 10 highest completed runs on this device, sorted by score. A positive current score appears as Current only when it qualifies for the top 10, and reaching a new Top 10 position flashes a short “Top 10!” celebration on the board. Clear History removes saved runs and resets your highest score to your current game score.',
     ),
     (
       Icons.tune_outlined,
       'Tune the game',
-      'Controls lets you choose base speed (0.20x–1.50x), the lowest and highest generated numbers, and system, light, or dark theme. Changing either number bound starts a fresh board; speed and theme apply directly. On a phone, open Settings from the top tab bar; on a tablet or desktop, the same tabs sit in the side panel next to the board. When there is no run in progress, Settings opens on the Help tab.',
+      'Controls lets you choose base speed (0.20x–1.50x), the lowest and highest generated numbers, and system, light, or dark theme. Changing either number bound starts a fresh board; speed and theme apply directly. On a phone, open Settings from the top tab bar; on a tablet or desktop, the same tabs sit in the side panel next to the board. When there is no run in progress, Settings opens on the Help tab. On very narrow boards the Start/Pause and New Game buttons collapse into icons with tooltips.',
     ),
     (
       Icons.devices_outlined,
@@ -495,12 +495,12 @@ class _SettingsTabState extends State<SettingsTab> {
     (
       Icons.privacy_tip_outlined,
       'Privacy Policy',
-      'Tap the shield icon in the top bar (phone and tablet) or in the side-panel header (desktop) to open the Privacy Policy dialog. It shows the policy text in-app (no network request) together with the programmer, package name, version, and date updated. Close the dialog to return to the app.',
+      'Tap the shield icon in the top bar (phone and tablet) or in the side-panel header (tablet and desktop) to open the Privacy Policy dialog. It shows the policy text in-app (no network request) together with the programmer, package name, version, and date updated. Close the dialog to return to the app.',
     ),
     (
       Icons.support_agent_outlined,
       'Get help and send feedback',
-      'Open Information for the feedback form, the hosted-submission viewer, and the opt-in Upload App Data button. The form asks for your return name, return email, and question, and shows the detected package name plus AAB/MSIX versions, platform, orientation, and layout; it posts to contact.php and shows the server response. Hosted Submissions loads submissions.csv and shows only entries for this app. Upload App Data asks for confirmation, then sends your saved best score, score history, and paused game snapshot as CSV, along with the app identity fields, to appdata.php where it is listed publicly at appdata.csv. Sending feedback, loading hosted submissions, and uploading app data require an internet connection. Once per launch, the app posts only its app name, package name, developer name, and build date to the developer website. Your board, best score, and score history are stored on this device; no account is required.',
+      'Open Information for the feedback form, the hosted-submission viewer, and the opt-in Upload App Data button. The form asks for your return name, return email, and question, and shows the detected package name plus AAB/MSIX versions, platform, orientation, and layout; it posts to contact.php and shows the server response. Hosted Submissions loads submissions.csv and shows only entries for this app, displaying App, Version, Series, Content, and Date Time for each one. Upload App Data asks for confirmation, then sends your saved best score, score history, and paused game snapshot as CSV, along with the app identity fields, to appdata.php where it is listed publicly at appdata.csv together with the developer name and build date. Sending feedback, loading hosted submissions, and uploading app data require an internet connection. Once per launch, the app posts only its app name, package name, developer name, and build date to the developer website. Your board, best score, and score history are stored on this device; no account is required.',
     ),
   ];
 
