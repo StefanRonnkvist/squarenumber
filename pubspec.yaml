@@ -1,7 +1,7 @@
 name: squarenumber
 description: "Square Number: a five-column falling-number puzzle with equal and consecutive matches, cascades, local top-10 score history, adaptive layouts, and an in-app Privacy Policy."
 publish_to: 'none'
-version: 0.1.90+91
+version: 0.1.91+92
 
 environment:
   sdk: ^3.12.0
@@ -27,7 +27,7 @@ flutter:
 msix_config:
   display_name: Square Number
   publisher_display_name: Stefan Ronnkvist
-  identity_name: com.stefanronnkvist.paid.squarenumber
-  msix_version: 1.90.91.0
-  publisher: CN=SquareNumber
+  identity_name: 55452StefanGustafRonnkvis.SquareNumber
+  msix_version: 1.91.92.0
+  publisher: CN=D86EECB8-9833-4146-BF0B-94BAB034D0E9
   sign_msix: false

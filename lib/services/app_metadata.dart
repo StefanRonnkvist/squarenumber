@@ -39,8 +39,8 @@ String resolveBuildDate() {
 
 /// Semantic version of the packaging targets. `scripts/bump-version.ps1`
 /// rewrites these together with pubspec.yaml and android/local.properties.
-const String appVersion = '0.1.90';
-const String appBuildNumber = '91';
+const String appVersion = '0.1.91';
+const String appBuildNumber = '92';
 
 /// Android's combined semantic version and build number.
 const String appAabVersion = '$appVersion+$appBuildNumber';
@@ -48,4 +48,4 @@ const String appAabVersion = '$appVersion+$appBuildNumber';
 /// Windows Store's required four-part package version.
 /// The Store reserves the fourth (revision) part and requires it to be 0,
 /// and the first part cannot be 0, so this is `<major><minor>.<patch>.<build>.0`.
-const String appMsixVersion = '1.90.91.0';
+const String appMsixVersion = '1.91.92.0';
