@@ -32,10 +32,7 @@ for ($i = 0; $i -lt $lines.Count; $i++) {
         $versionUpdated = $true
     }
     elseif ($line -match '^  msix_version:\s*([0-9]+)\.([0-9]+)\.([0-9]+)\.([0-9]+)\s*$') {
-        $newMsixVersion = "$major.$minor.$newPatch.$build"
-        if (-not $versionUpdated) {
-            $newMsixVersion = "$major.$minor.$($patch + $PatchIncrement).$build"
-        }
+        $newMsixVersion = ConvertTo-StoreMsixVersion -Major $major -Minor $minor -Patch $newPatch -Build $build
         $lines[$i] = "  msix_version: $newMsixVersion"
         $msixUpdated = $true
     }
@@ -46,7 +43,7 @@ if (-not $versionUpdated) {
 }
 
 if (-not $msixUpdated) {
-    $newMsixVersion = "$major.$minor.$newPatch.$build"
+    $newMsixVersion = ConvertTo-StoreMsixVersion -Major $major -Minor $minor -Patch $newPatch -Build $build
     $lines += "msix_config:"
     $lines += "  msix_version: $newMsixVersion"
 }
@@ -83,7 +80,7 @@ if (Test-Path $androidPropsPath) {
 
 $androidVersionName = "$major.$minor.$newPatch"
 $androidVersionCode = $build
-$msixVersion = "$major.$minor.$newPatch.$build"
+$msixVersion = ConvertTo-StoreMsixVersion -Major $major -Minor $minor -Patch $newPatch -Build $build
 
 # Keep the in-app metadata constants in sync with the build metadata.
 $appMetadataPath = Join-Path $script:RepoRoot 'lib/services/app_metadata.dart'

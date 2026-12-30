@@ -180,10 +180,10 @@ lib/
 
 | Target | Version |
 | --- | --- |
-| Flutter package (`pubspec.yaml`) | `0.1.88+89` |
-| MSIX package (`msix_config.msix_version`) | `0.1.88.89` |
-| In-app metadata (`lib/services/app_metadata.dart`) | `0.1.88` / `89` |
-| Privacy Policy metadata (`lib/services/app_metadata.dart`) | `0.1.88` |
+| Flutter package (`pubspec.yaml`) | `0.1.89+90` |
+| MSIX package (`msix_config.msix_version`) | `1.89.90.0` |
+| In-app metadata (`lib/services/app_metadata.dart`) | `0.1.89` / `90` |
+| Privacy Policy metadata (`lib/services/app_metadata.dart`) | `0.1.89` |
 | Android package name | `com.stefanronnkvist.paid.squarenumber` |
 
 `scripts/bump-version.ps1` updates package version metadata in `pubspec.yaml`, `android/local.properties`, and `lib/services/app_metadata.dart`. It does not edit this README; update the version table above by hand.
